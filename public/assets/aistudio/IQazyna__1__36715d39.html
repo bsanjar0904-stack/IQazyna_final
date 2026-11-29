@@ -1,0 +1,1195 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>IQazyna</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Montserrat:wght@500;600;700&family=Noto+Sans+Old+Turkic&display=swap">
+<style>
+/* Layout: one full-screen pixel-art stage; parchment cards float over a night-teal world, as in the pitch deck. */
+[hidden]{display:none!important}
+:root{
+  color-scheme:dark;
+  --night:#0b1c30; --deep:#081425; --teal:#2fd6c3; --teal-dim:#1b7f7a;
+  --gold:#d9b45a; --gold-hi:#f3dc98; --parch:#ead9b0; --parch-2:#d8c391; --ink:#172536; --ink-soft:#44505c;
+  --ok:#2f8f6a; --bad:#b4513c;
+  --display:"Alegreya",Georgia,"Times New Roman",serif;
+  --ui:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --rune:"Noto Sans Old Turkic","Segoe UI Historic","Noto Sans",sans-serif;
+  --gl:max(16px, env(safe-area-inset-left, 0px)); --gr:max(16px, env(safe-area-inset-right, 0px));
+}
+html,body{height:100%}
+body{background:var(--deep);color:var(--parch);font-family:var(--ui);font-size:14px;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{position:relative;height:100%;overflow:hidden;background:var(--night)}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(4,12,24,.6) 100%)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button:disabled{cursor:default}
+
+/* HUD */
+#hud{position:absolute;inset:0;pointer-events:none}
+.top{position:absolute;top:10px;left:var(--gl);right:var(--gr);display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.era{pointer-events:auto;background:rgba(8,20,37,.88);border:1px solid var(--gold);border-radius:4px;padding:7px 10px;min-width:0;max-width:min(62%,340px);text-align:left;color:var(--parch)}
+.era b{display:block;font-family:var(--display);font-size:16px;color:var(--gold-hi);line-height:1.1}
+.era small{display:block;font-size:10px;color:#9fb1c2;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.era span{display:block;font-size:12px;color:#d7e3ee;margin-top:4px;line-height:1.35;font-weight:600}
+.tasks{margin:6px 0 0;padding:6px 0 0;border-top:1px solid rgba(217,180,90,.35);list-style:none;display:flex;flex-direction:column;gap:3px}
+.tasks li{font-size:11.5px;line-height:1.35;color:#b8c7d6;display:flex;gap:6px}
+.tasks li::before{content:"";flex:none;width:9px;height:9px;margin-top:3px;border:1.5px solid var(--teal);border-radius:2px}
+.tasks li.ok{color:#7f93a6;text-decoration:line-through}
+.tasks li.ok::before{background:var(--teal)}
+.btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:40%}
+.hb{background:rgba(8,20,37,.88);border:1px solid var(--teal-dim);border-radius:4px;padding:8px 10px;font-size:12px;font-weight:600;color:var(--parch);white-space:nowrap}
+.hb:hover{border-color:var(--teal)}
+.gem{pointer-events:none;color:var(--gold-hi);border-color:var(--gold);font-variant-numeric:tabular-nums}
+#joy{pointer-events:auto;position:absolute;left:calc(var(--gl) + 8px);bottom:calc(22px + env(safe-area-inset-bottom,0px));width:108px;height:108px;border-radius:50%;border:2px solid rgba(47,214,195,.55);background:rgba(8,20,37,.45);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(47,214,195,.75);box-shadow:0 0 14px rgba(47,214,195,.6)}
+#act{pointer-events:auto;position:absolute;right:calc(var(--gr) + 8px);bottom:calc(34px + env(safe-area-inset-bottom,0px));min-width:84px;height:84px;padding:0 14px;border-radius:42px;border:2px solid var(--gold);background:rgba(8,20,37,.85);font-weight:700;font-size:13px;color:var(--gold-hi);box-shadow:0 0 16px rgba(217,180,90,.45)}
+#act small{display:block;font-weight:500;font-size:10px;color:#b8c7d6;margin-top:2px}
+#toast{position:absolute;left:50%;top:96px;transform:translateX(-50%);max-width:min(86%,440px);background:rgba(8,20,37,.94);border:1px solid var(--teal);border-radius:4px;padding:8px 14px;font-size:13px;font-weight:600;text-align:center;color:var(--gold-hi);pointer-events:none;z-index:5}
+
+/* Parchment */
+.parch{background:linear-gradient(180deg,var(--parch),var(--parch-2));color:var(--ink);border:2px solid #b89648;box-shadow:0 0 0 1px #6f5a2a,0 0 26px rgba(47,214,195,.28);border-radius:3px}
+#dlg{position:absolute;left:var(--gl);right:var(--gr);bottom:calc(14px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:660px;padding:12px 14px;display:flex;gap:12px;cursor:pointer;z-index:3}
+#dport{flex:none;width:56px;height:64px;image-rendering:pixelated;background:var(--night);border:2px solid #b89648}
+.dbody{min-width:0;flex:1;display:flex;flex-direction:column;gap:6px}
+#dname{font-family:var(--display);font-weight:800;font-size:17px;color:#7a5a12;line-height:1}
+#dtext{font-size:14px;line-height:1.45;min-height:3.9em;font-weight:500}
+#dnext{align-self:flex-end;font-size:11px;font-weight:700;color:#0f6f6a;letter-spacing:.04em}
+#dchoices{display:flex;flex-direction:column;gap:6px}
+#dchoices button{text-align:left;background:var(--ink);color:var(--parch);border:1px solid var(--ink);border-radius:3px;padding:9px 10px;font-size:13px;font-weight:600;line-height:1.3}
+#dchoices button:hover{border-color:var(--teal);color:#fff}
+
+/* Overlays */
+.over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-block:16px;padding-left:var(--gl);padding-right:var(--gr);background:rgba(6,14,26,.82);overflow:auto;z-index:6}
+.sheet{width:100%;max-width:560px;max-height:100%;overflow:auto;padding:18px}
+.sheet.wide{max-width:760px}
+.sheet h2{font-family:var(--display);font-weight:800;font-size:24px;margin:0 0 6px;color:#6b4d0c;text-wrap:balance;line-height:1.1}
+.sheet h3{font-family:var(--display);font-size:17px;margin:14px 0 6px;color:#0f5f5b}
+.sheet p{margin:0 0 8px;line-height:1.5;font-weight:500}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0f6f6a;margin-bottom:4px}
+.rows{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.rows li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border:1px solid #b89648;background:rgba(255,255,255,.28);border-radius:3px;padding:8px 10px}
+.rows li>div{min-width:0}
+.rows b{display:block;font-size:14px}
+.rows span{display:block;font-size:12px;color:var(--ink-soft);line-height:1.45;margin-top:2px;font-weight:500}
+.rows em{flex:none;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:10px;background:var(--ink);color:var(--parch);white-space:nowrap}
+.rows li.done em{background:var(--ok);color:#fff}
+.rows li.off{opacity:.6}
+.cta{display:inline-block;background:var(--ink);color:var(--gold-hi);border:1px solid var(--gold);border-radius:3px;padding:11px 18px;font-weight:700;font-size:14px}
+.cta:hover{background:#0e3a4a}
+.ghost{background:transparent;border:1px solid #8a7440;border-radius:3px;padding:9px 14px;font-weight:600;color:var(--ink)}
+.ghost:hover{background:rgba(255,255,255,.3)}
+.foot{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.foot .st{font-size:13px;font-weight:700;color:#0f5f5b;min-width:0}
+.big{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;color:#0f5f5b;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.tabs button{background:transparent;border:1px solid #8a7440;border-radius:14px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--ink)}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--gold-hi);border-color:var(--ink)}
+
+/* Puzzles */
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.shake{animation:shake .28s}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0f6f6a}
+.mb{text-align:left;background:rgba(255,255,255,.4);border:1.5px solid #a08440;border-radius:3px;padding:9px 10px;font-size:13px;font-weight:600;line-height:1.3;color:var(--ink)}
+.mb:hover:not(:disabled){border-color:var(--ink)}
+.mb.sel{background:var(--ink);color:var(--gold-hi);border-color:var(--ink)}
+.mb.ok{background:#cfe6d6;border-color:var(--ok);color:#1d4b37}
+.mb.bad{border-color:var(--bad);background:#f0cfc4}
+.slots{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:5px;counter-reset:s}
+.slots li{display:flex;gap:10px;align-items:center;border:1.5px dashed #a08440;border-radius:3px;padding:8px 10px;font-size:13px;font-weight:600;min-height:38px;counter-increment:s}
+.slots li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--gold-hi);display:grid;place-items:center;font-size:11px}
+.slots li.ok{border-style:solid;border-color:var(--ok);background:#cfe6d6}
+.slots li .yr{margin-left:auto;font-family:var(--display);font-weight:800;color:#0f5f5b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pool{display:flex;flex-direction:column;gap:6px}
+.mapwrap{border:1.5px solid #a08440;border-radius:3px;background:#efe2c0;overflow:hidden}
+.mapwrap svg{display:block;width:100%;height:auto}
+.pin{cursor:pointer}
+.pin circle.o{fill:var(--ink);stroke:#f3dc98;stroke-width:2}
+.pin.sel circle.o{fill:#0f6f6a}
+.pin.ok circle.o{fill:var(--ok)}
+.pin text{fill:#f3dc98;font:700 11px var(--ui);pointer-events:none}
+.runes{display:flex;flex-direction:row-reverse;justify-content:center;gap:10px;margin:8px 0 4px;padding:12px;background:#8d8f8a;border-radius:3px;box-shadow:inset 0 0 0 2px #6d6f6a}
+.rcell{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rglyph{font-family:var(--rune);font-size:34px;line-height:1;color:#2a2e33;min-width:30px;text-align:center}
+.rslot{width:34px;height:30px;border-radius:3px;background:rgba(255,255,255,.45);border:1.5px dashed #3a3f45;display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--ink)}
+.rslot.cur{border-style:solid;border-color:#0f6f6a;background:#fff;box-shadow:0 0 0 2px rgba(15,111,106,.35)}
+.rslot.ok{border-style:solid;border-color:var(--ok);background:#cfe6d6}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:8px 0}
+.legend div{border:1px solid #a08440;border-radius:3px;background:rgba(255,255,255,.3);text-align:center;padding:4px 2px}
+.legend i{display:block;font-style:normal;font-family:var(--rune);font-size:24px;line-height:1.2;color:#2a2e33}
+.legend b{font-size:12px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.keys button{min-width:44px;padding:9px 0;background:var(--ink);color:var(--gold-hi);border:1px solid var(--ink);border-radius:3px;font-weight:700;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(100%,300px);margin:6px auto;aspect-ratio:1;background:#6f5a2a;padding:3px;border-radius:3px}
+.tile{border:0;padding:0;background-size:300% 300%;image-rendering:pixelated;border-radius:1px;outline:2px solid transparent}
+.tile.sel{outline-color:#2fd6c3;outline-offset:-2px;filter:brightness(1.15)}
+.rot{display:flex;flex-direction:column;align-items:center;gap:10px}
+.rot canvas{width:min(100%,240px);aspect-ratio:1;border-radius:50%;border:2px solid #a08440;background:#cfd9b8}
+.rotb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lock{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.dig{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dig b{width:46px;height:54px;display:grid;place-items:center;background:#1d2a2a;color:#9ff0e2;font-family:var(--display);font-size:32px;border-radius:3px;border:2px solid #3d4b4b;font-variant-numeric:tabular-nums}
+.dig button{width:46px;padding:4px 0;background:var(--ink);color:var(--gold-hi);border:0;border-radius:3px;font-weight:700}
+
+/* Battle */
+.battle .bhead{display:flex;gap:12px;align-items:center}
+.bport{width:70px;height:80px;image-rendering:pixelated;background:#140a12;border:2px solid #7a2a3a;flex:none}
+.bmeta{flex:1;min-width:0}
+.bmeta b{font-family:var(--display);font-size:20px;color:#5a1420;display:block;line-height:1.1}
+.hp{height:12px;background:#3a1a22;border-radius:6px;overflow:hidden;margin:6px 0;border:1px solid #5a1420}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#b4513c,#e2803c);transition:width .4s}
+.hearts{font-size:16px;color:#b4513c;letter-spacing:2px}
+.hearts s{color:#b9a983;text-decoration:none}
+.bq{margin:14px 0 8px;font-weight:700;font-size:15px;line-height:1.4}
+.bq small{display:block;font-size:11px;letter-spacing:.06em;color:#0f6f6a;margin-bottom:4px}
+.bopts{display:flex;flex-direction:column;gap:6px}
+.bfb{margin-top:10px;padding:10px;border-radius:3px;font-size:13px;line-height:1.45;font-weight:500}
+.bfb.ok{background:#cfe6d6;border:1px solid var(--ok)}
+.bfb.no{background:#f0d6cc;border:1px solid var(--bad)}
+
+/* Map */
+.tline{position:relative;display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ecard{display:flex;gap:12px;align-items:center;text-align:left;width:100%;border:1.5px solid #a08440;background:rgba(255,255,255,.32);border-radius:3px;padding:10px;color:var(--ink)}
+.ecard:hover:not(:disabled){border-color:var(--ink);background:rgba(255,255,255,.5)}
+.ecard .n{flex:none;width:34px;height:34px;transform:rotate(45deg);background:var(--teal-dim);display:grid;place-items:center;border:2px solid var(--gold)}
+.ecard .n i{transform:rotate(-45deg);font-style:normal;font-weight:800;color:#fff}
+.ecard.lock{opacity:.55}
+.ecard.lock .n{background:#6d6a5e}
+.ecard.cur{border-color:#0f6f6a;box-shadow:inset 0 0 0 1px #0f6f6a}
+.ecard div{min-width:0;flex:1}
+.ecard b{display:block;font-family:var(--display);font-size:17px}
+.ecard span{display:block;font-size:12px;color:var(--ink-soft);font-weight:500}
+.ecard em{flex:none;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--ink);color:var(--parch)}
+
+/* Upload + ending */
+.up li{transition:background .3s}
+.up .bar{height:8px;border-radius:4px;background:#c8b78a;overflow:hidden;margin-top:6px}
+.up .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1b7f7a,#2fd6c3);transition:width .5s}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.cards3 div{border:1.5px solid #a08440;border-radius:3px;padding:10px;background:rgba(255,255,255,.3)}
+.cards3 b{display:block;font-family:var(--display);font-size:16px;color:#6b4d0c}
+.cards3 span{font-size:12px;line-height:1.45;font-weight:500}
+.slogan{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.2;text-align:center;color:#6b4d0c;margin:14px 0 4px;text-wrap:balance}
+
+/* Title */
+#title{background:radial-gradient(ellipse at 50% 30%,#12304a,var(--deep) 70%);flex-direction:column;gap:12px;text-align:center;justify-content:safe center;z-index:8}
+.ring{position:relative;width:min(58vw,220px);aspect-ratio:1;max-width:100%;display:grid;place-items:center;flex:none}
+.ring::before,.ring::after{content:"";position:absolute;border-radius:50%;border:2px dashed var(--teal);box-shadow:0 0 24px rgba(47,214,195,.45),inset 0 0 24px rgba(47,214,195,.25)}
+.ring::before{inset:0;animation:spin 40s linear infinite}
+.ring::after{inset:12%;border-style:dotted;border-color:var(--gold);animation:spin 60s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ring::before,.ring::after{animation:none}.shake{animation:none}}
+.logo{font-family:var(--display);font-weight:800;font-size:clamp(40px,13vw,64px);line-height:1;background:linear-gradient(180deg,#fbeab0,#c99a36 60%,#8e6a1e);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative}
+.strip{max-width:440px;padding:10px 16px;font-family:var(--display);font-weight:700;font-size:18px;line-height:1.25;text-wrap:balance}
+.tag{font-size:12px;color:var(--teal);font-weight:600;letter-spacing:.05em}
+.heroes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hero{display:flex;align-items:center;gap:8px;background:rgba(8,20,37,.8);border:2px solid var(--teal-dim);border-radius:4px;padding:6px 12px 6px 6px;font-weight:700;color:var(--parch)}
+.hero img{width:35px;height:40px;image-rendering:pixelated;background:var(--night)}
+.hero[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-hi);box-shadow:0 0 14px rgba(217,180,90,.4)}
+.hint{font-size:12px;color:#9fb1c2;max-width:420px;line-height:1.45}
+.tbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gold{background:linear-gradient(180deg,#f3dc98,#c99a36);color:#1a1405;border:0;border-radius:3px;padding:13px 30px;font-weight:700;font-size:16px;box-shadow:0 0 18px rgba(217,180,90,.5)}
+.line{background:rgba(8,20,37,.8);border:1px solid var(--teal-dim);border-radius:3px;padding:12px 20px;font-weight:700;font-size:14px;color:var(--parch)}
+#fade{position:absolute;inset:0;background:radial-gradient(circle,#bff7ee 0%,#2fd6c3 30%,#081425 75%);opacity:0;pointer-events:none;transition:opacity .45s;z-index:9}
+#fade.on{opacity:1}
+@media (max-width:520px){.era{max-width:58%}.mgrid{grid-template-columns:1fr}.btns{max-width:42%}.hb{padding:7px 8px;font-size:11px}}
+</style>
+
+<div id="app">
+  <canvas id="cv" aria-label="Ойын алаңы"></canvas>
+  <div class="vig"></div>
+
+  <div id="hud" hidden>
+    <div class="top">
+      <button class="era" id="eraChip" type="button" aria-expanded="false"><b id="eraName"></b><small id="eraSub"></small><span id="obj"></span><ul class="tasks" id="tasks" hidden></ul></button>
+      <div class="btns">
+        <div class="hb gem" id="gem"></div>
+        <button class="hb" id="bInv" type="button">Сандық</button>
+        <button class="hb" id="bMap" type="button">Карта</button>
+        <button class="hb" id="bSnd" type="button" aria-pressed="true">Дыбыс</button>
+      </div>
+    </div>
+    <div id="joy" hidden><div id="knob"></div></div>
+    <button id="act" type="button" hidden></button>
+  </div>
+  <div id="toast" hidden></div>
+
+  <div id="dlg" class="parch" hidden>
+    <img id="dport" alt="">
+    <div class="dbody">
+      <div id="dname"></div>
+      <div id="dtext"></div>
+      <div id="dchoices" hidden></div>
+      <div id="dnext">ЖАЛҒАСТЫРУ ▸</div>
+    </div>
+  </div>
+
+  <div id="panel" class="over" hidden><div class="sheet parch" id="sheet"></div></div>
+  <div id="pz" class="over" hidden><div class="sheet parch" id="pzs"></div></div>
+
+  <div id="title" class="over">
+    <div class="ring"><div class="logo">IQazyna</div></div>
+    <div class="strip parch">Тарихи жадыны жаңғыртатын 2D шытырман оқу ойыны</div>
+    <div class="tag">5 ДӘУІР · САҚТАН ҚАЗІРГІ ҚАЗАҚСТАНҒА ДЕЙІН</div>
+    <div class="heroes" id="heroes"></div>
+    <div class="tbtns"><button id="bCont" class="gold" type="button" hidden>Жалғастыру</button><button id="bNew" class="gold" type="button">Жаңа ойын</button></div>
+    <div class="hint">Жүру үшін джойстикті немесе WASD мен бағыттауыш пернелерді қолданыңыз. Әрекет батырмасы экранда, пернетақтада E. Мектеп оқушылары мен студенттерге арналған білім беру жобасы.</div>
+  </div>
+  <div id="fade"></div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=1;
+const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ================= AUDIO: dombyra plucks (Karplus-Strong) + kobyz drone ================= */
+const AU={c:null,on:true,master:null,music:null,cache:new Map(),next:0,step:0,mode:0,drone:null,ph:[]};
+const MUS=[
+  {bpm:132,root:146.83,sc:[0,2,5,7,9,12,14,17],rh:[1,0,1,1,1,0,1,1],den:.7},
+  {bpm:116,root:130.81,sc:[0,3,5,7,10,12,15,17],rh:[1,0,1,0,1,1,1,0],den:.6},
+  {bpm:156,root:146.83,sc:[0,2,5,7,9,12,14,17],rh:[1,1,1,0,1,1,1,0],den:.8},
+  {bpm:76,root:110,sc:[0,1,5,7,8,12,13,17],rh:[1,0,0,0,1,0,0,0],den:.35},
+  {bpm:124,root:146.83,sc:[0,2,4,7,9,12,14,16],rh:[1,0,1,1,1,0,1,0],den:.7}
+];
+function mkPhrases(){const s0=seed;MUS.forEach((m,k)=>{seed=900+k*31;let n=3;const p=[];for(let i=0;i<32;i++){if(rnd()<m.den){n=Math.max(0,Math.min(m.sc.length-1,n+((rnd()*5|0)-2)));p.push(n)}else p.push(-1)}for(let i=16;i<32;i++)if(rnd()<.6)p[i]=p[i-16];p[31]=0;p[0]=0;AU.ph[k]=p});seed=s0}
+function auInit(){
+  if(AU.c)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{AU.c=new AC()}catch(e){return}
+  mkPhrases();
+  const c=AU.c;AU.master=c.createGain();AU.master.gain.value=AU.on?.9:0;AU.master.connect(c.destination);
+  AU.music=c.createGain();AU.music.gain.value=.6;AU.music.connect(AU.master);
+  const dl=c.createDelay();dl.delayTime.value=.24;const fb=c.createGain();fb.gain.value=.25;const lp=c.createBiquadFilter();lp.frequency.value=1600;
+  AU.music.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(AU.master);
+  setInterval(sched,60);
+}
+function pluckBuf(f){const k=Math.round(f*10);if(AU.cache.has(k))return AU.cache.get(k);const c=AU.c,sr=c.sampleRate,N=Math.max(2,Math.round(sr/f)),len=Math.round(sr*1.5);
+  const b=c.createBuffer(1,len,sr),d=b.getChannelData(0);for(let i=0;i<N;i++)d[i]=Math.random()*2-1;for(let i=N;i<len;i++)d[i]=(d[i-N]+d[i-N+1])*.4983;AU.cache.set(k,b);return b}
+function pluck(f,t,v,dest){const s=AU.c.createBufferSource();s.buffer=pluckBuf(f);const g=AU.c.createGain();g.gain.value=v;s.connect(g);g.connect(dest||AU.music);s.start(t);s.stop(t+1.5)}
+function sched(){
+  if(!AU.c||!AU.on||!S.started||AU.c.state!=='running')return;
+  const c=AU.c,m=MUS[AU.mode],dt=60/m.bpm/2;
+  if(AU.next<c.currentTime)AU.next=c.currentTime+.05;
+  while(AU.next<c.currentTime+.3){
+    const st=AU.step%32,t=AU.next;
+    if(m.rh[st%8]){const strong=st%4===0;pluck(m.root,t,strong?.09:.05);pluck(m.root*4/3,t+.012,strong?.07:.04)}
+    const n=AU.ph[AU.mode][st];if(n>=0)pluck(m.root*2*Math.pow(2,m.sc[n]/12),t+.02,.15);
+    AU.step++;AU.next+=dt;
+  }
+}
+function setDrone(on){
+  if(!AU.c)return;const c=AU.c,t=c.currentTime;
+  if(on&&!AU.drone){const g=c.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.035,t+2);const lp=c.createBiquadFilter();lp.frequency.value=520;lp.Q.value=4;
+    const lfo=c.createOscillator();lfo.frequency.value=5.2;const lg=c.createGain();lg.gain.value=1.6;lfo.connect(lg);
+    const os=[73.42,110].map(f=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;lg.connect(o.frequency);o.connect(lp);o.start();return o});
+    lfo.start();lp.connect(g);g.connect(AU.master);AU.drone={g,os,lfo};}
+  else if(!on&&AU.drone){const d=AU.drone;AU.drone=null;d.g.gain.linearRampToValueAtTime(0,t+1.2);setTimeout(()=>{d.os.forEach(o=>o.stop());d.lfo.stop()},1400)}
+}
+function setMode(i){AU.mode=i;AU.step=0;setDrone(i===3)}
+function sfx(type){
+  if(!AU.c||!AU.on)return;const c=AU.c,t=c.currentTime;
+  if(type==='ok')[0,4,7,12].forEach((s,i)=>pluck(587.3*Math.pow(2,s/12),t+i*.055,.2,AU.master));
+  else if(type==='get')[0,7,12,16,19].forEach((s,i)=>pluck(523.3*Math.pow(2,s/12),t+i*.07,.2,AU.master));
+  else if(type==='bad'){const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(70,t+.25);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);g.connect(AU.master);o.start(t);o.stop(t+.3)}
+  else if(type==='portal'){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(1320,t+.9);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.3);g.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(g);g.connect(AU.master);o.start(t);o.stop(t+1.05)}
+}
+function toggleSound(){AU.on=!AU.on;S.sound=AU.on;if(AU.master)AU.master.gain.value=AU.on?.9:0;$('bSnd').setAttribute('aria-pressed',AU.on);$('bSnd').textContent=AU.on?'Дыбыс':'Дыбыссыз';save()}
+
+/* ================= CHARACTERS ================= */
+const P={
+  qaisar:{name:'Қайсар',skin:'#e0b58c',hair:'#1c1a22',coat:'#1f8f8a',belt:'#d9b45a',boots:'#2a2230'},
+  qazyna:{name:'Қазына',skin:'#e6bd97',hair:'#231a1a',coat:'#7a4fa0',belt:'#d9b45a',boots:'#2a2230',pony:1},
+  farabi:{name:'Әл-Фараби',skin:'#d9b08a',hair:'#e8e8e8',coat:'#1e6f63',belt:'#d9b45a',boots:'#2a2230',hat:'turban',beard:'#eeeeee',long:1},
+  kolben:{name:'Көлбең',skin:'#1a0d14',hair:'#3a0f18',coat:'#5a1420',belt:'#8a2a2a',boots:'#1a0d14',hat:'hood',long:1,ghost:1},
+  shadow:{name:'Көлбеңнің көлеңкесі',skin:'#1a0d14',hair:'#24102a',coat:'#2e1236',belt:'#5a2a5a',boots:'#1a0d14',hat:'hood',long:1,ghost:1},
+  tomiris:{name:'Тұмар ханым (Томирис)',skin:'#dcae86',hair:'#1a1216',coat:'#a8322c',belt:'#e2c16a',boots:'#3a1a18',hat:'crown',long:1,pony:1},
+  altyn:{name:'Алтын адам',skin:'#d8a97e',hair:'#1a1216',coat:'#e0b84a',belt:'#a8322c',boots:'#b8902e',hat:'kulah'},
+  bilge:{name:'Білге қаған',skin:'#d9ab84',hair:'#1a1216',coat:'#8a2b2b',belt:'#e2c16a',boots:'#3a2018',hat:'crown',beard:'#1a1216',long:1},
+  yasawi:{name:'Ясауи шәкірті',skin:'#d6a983',hair:'#2a1e18',coat:'#3b5a7a',belt:'#c9b27a',boots:'#2a2230',hat:'turban',beard:'#3a2a20',long:1},
+  kerey:{name:'Керей хан',skin:'#dcae86',hair:'#1a1216',coat:'#2f5f9e',belt:'#e2c16a',boots:'#3a2018',hat:'borik',beard:'#2a1e18'},
+  janibek:{name:'Жәнібек хан',skin:'#d9ab84',hair:'#1a1216',coat:'#2f7a5e',belt:'#e2c16a',boots:'#3a2018',hat:'borik',beard:'#2a1e18'},
+  tauke:{name:'Тәуке хан',skin:'#d9ab84',hair:'#1a1216',coat:'#6a2f8f',belt:'#e2c16a',boots:'#3a2018',hat:'borik',beard:'#cfcfcf',long:1},
+  tole:{name:'Төле би',skin:'#d4a47e',hair:'#ddd',coat:'#5a4a3a',belt:'#a08440',boots:'#2a2230',hat:'borik',beard:'#e0e0e0',long:1},
+  kazybek:{name:'Қазыбек би',skin:'#d4a47e',hair:'#1a1216',coat:'#3d5a6e',belt:'#a08440',boots:'#2a2230',hat:'borik',beard:'#2a1e18',long:1},
+  aiteke:{name:'Әйтеке би',skin:'#d4a47e',hair:'#1a1216',coat:'#6e4a3a',belt:'#a08440',boots:'#2a2230',hat:'borik',beard:'#2a1e18',long:1},
+  abylkhair:{name:'Әбілқайыр хан',skin:'#d9ab84',hair:'#1a1216',coat:'#7a4a1f',belt:'#e2c16a',boots:'#3a2018',hat:'helmet',beard:'#1a1216',armor:1},
+  kabanbai:{name:'Қабанбай батыр',skin:'#cfa07a',hair:'#1a1216',coat:'#5e6670',belt:'#a8322c',boots:'#2a2230',hat:'helmet',beard:'#1a1216',armor:1},
+  archivist:{name:'Сәуле апай, мұрағатшы',skin:'#e0b58c',hair:'#a9a9b0',coat:'#4a4f63',belt:'#7a7f93',boots:'#2a2230',hat:'bun',glasses:1,long:1},
+  bokeikhan:{name:'Әлихан Бөкейхан',skin:'#dcb592',hair:'#1a1a1a',coat:'#2a2a33',belt:'#2a2a33',boots:'#111',mustache:1,ghost:1},
+  baitursyn:{name:'Ахмет Байтұрсынұлы',skin:'#dcb592',hair:'#1a1a1a',coat:'#33303a',belt:'#33303a',boots:'#111',mustache:1,glasses:1,ghost:1},
+  ayaru:{name:'Аяру, гид',skin:'#e6bd97',hair:'#2a1a14',coat:'#2fa3b8',belt:'#f3dc98',boots:'#2a2230',pony:1}
+};
+function person(c,x,y,p,step,face,noShadow){
+  const x0=Math.round(x)-5,y0=Math.round(y)-16,R=(a,b,w,h,col)=>{c.fillStyle=col;c.fillRect(x0+a,y0+b,w,h)};
+  if(!noShadow){c.fillStyle='rgba(0,0,0,.3)';c.fillRect(x0+1,y0+15,8,2)}
+  if(p.long){R(1,12,8,3,p.coat);R(2,15,2,1,p.boots);R(6,15,2,1,p.boots)}
+  else{R(2,12,2,step===1?3:4,p.boots);R(6,12,2,step===2?3:4,p.boots)}
+  R(1,6,8,6,p.coat);if(p.armor){R(2,7,6,3,'#9aa3ae');R(3,8,4,1,'#c3cad3')}R(1,10,8,1,p.belt);R(0,7,1,4,p.coat);R(9,7,1,4,p.coat);R(0,11,1,1,p.skin);R(9,11,1,1,p.skin);
+  R(2,1,6,5,p.skin);R(2,0,6,2,p.hair);
+  if(face==='up'){R(2,0,6,4,p.hair)}
+  else if(face==='left'){R(6,1,2,3,p.hair);R(3,3,1,1,'#16161c')}
+  else if(face==='right'){R(2,1,2,3,p.hair);R(6,3,1,1,'#16161c')}
+  else{R(2,1,1,2,p.hair);R(7,1,1,2,p.hair);R(3,3,1,1,'#16161c');R(6,3,1,1,'#16161c')}
+  if(face!=='up'){
+    if(p.glasses){R(2,3,1,1,'#cfd8e3');R(4,3,2,1,'#cfd8e3');R(7,3,1,1,'#cfd8e3')}
+    if(p.mustache)R(3,4,4,1,p.hair);
+    if(p.beard)R(3,5,4,2,p.beard);
+  }
+  if(p.pony)R(face==='right'?0:8,2,2,5,p.hair);
+  if(p.hat==='crown'){R(2,-1,6,2,'#e2c16a');R(4,-3,2,2,'#e2c16a');R(2,-2,1,1,'#e2c16a');R(7,-2,1,1,'#e2c16a');R(4,-1,2,1,'#a8322c')}
+  if(p.hat==='kulah'){R(2,-1,6,2,'#a8322c');R(3,-4,4,3,'#a8322c');R(4,-7,2,3,'#a8322c');R(2,-1,6,1,'#f3dc98');R(4,-3,1,1,'#f3dc98');R(5,-6,1,1,'#f3dc98');R(3,7,1,1,'#f3dc98');R(6,8,1,1,'#f3dc98');R(4,9,1,1,'#f3dc98')}
+  if(p.hat==='turban'){R(1,-2,8,4,'#f1efe6');R(2,-3,6,1,'#f1efe6');R(1,1,8,1,'#cfcbbd')}
+  if(p.hat==='hood'){R(1,-1,8,3,p.hair);R(1,1,1,5,p.hair);R(8,1,1,5,p.hair);R(2,1,6,5,'#12070c');R(3,3,1,1,'#ffb347');R(6,3,1,1,'#ffb347')}
+  if(p.hat==='borik'){R(1,-2,8,3,'#5a3a22');R(3,-3,4,1,'#5a3a22');R(1,0,8,1,'#efe9dc');R(5,-4,1,1,'#e2c16a')}
+  if(p.hat==='helmet'){R(2,-2,6,3,'#8d96a3');R(3,-3,4,1,'#8d96a3');R(4,-5,2,2,'#8d96a3');R(4,-6,2,1,'#d9b45a');R(1,1,1,4,'#6d7581');R(8,1,1,4,'#6d7581')}
+  if(p.hat==='bun')R(4,-2,3,2,p.hair);
+}
+const portrait=p=>mk(14,16,c=>{c.fillStyle='#10263c';c.fillRect(0,0,14,16);person(c,7,p.hat&&p.hat!=='bun'?24:22,p,0,'down',true)}).toDataURL();
+const icon=f=>mk(14,16,c=>{c.fillStyle='#10263c';c.fillRect(0,0,14,16);f(c)}).toDataURL();
+const WHO={};for(const k in P)WHO[k]={name:P[k].name,img:portrait(P[k])};
+WHO.art={name:'Тарих бөлігі табылды',img:icon(c=>{c.fillStyle='#d9b45a';c.fillRect(6,3,2,10);c.fillRect(4,5,6,6);c.fillRect(3,7,8,2);c.fillStyle='#fff3c4';c.fillRect(5,6,2,2)})};
+WHO.note={name:'Жазба',img:icon(c=>{c.fillStyle='#ead9b0';c.fillRect(3,3,8,10);c.fillStyle='#b89648';c.fillRect(2,2,10,2);c.fillRect(2,12,10,2);c.fillStyle='#172536';c.fillRect(5,6,4,1);c.fillRect(5,8,4,1);c.fillRect(5,10,3,1)})};
+
+/* ================= ENCYCLOPEDIA ================= */
+const NOTES={
+  sakmap:{e:0,t:'Сақ тайпалары',x:'Парсы деректері сақтарды үш топқа бөледі. Тиграхауда — шошақ бөрікті сақтар (Жетісу, Тянь-Шань). Хаомаварга — хаома сусынын дайындайтын сақтар (Сырдарияның орта ағысы мен Памир). Парадарайя — «теңіздің арғы жағындағы» сақтар (Арал маңы, Сырдарияның төменгі ағысы).'},
+  alt:{e:0,t:'Алтын адам және «Үш әлем»',x:'Есік қорғанынан 1969–1970 жылдары археолог Кемел Ақышев тапты. Киімінде төрт мыңға жуық алтын әшекей бар. Шошақ бас киімдегі бейнелер үш әлемді білдіреді: жер асты, жер беті және аспан.'},
+  tom:{e:0,t:'Томирис пен Кир',x:'Б.з.б. 530 жылы массагеттер патшайымы Тұмар (Томирис) парсы патшасы II Кирдің әскерін талқандады. Бұл оқиғаны грек тарихшысы Геродот жазып қалдырған.'},
+  murt:{e:0,t:'Мұртты қорғандар',x:'Тасмола мәдениетіне тән, Орталық Қазақстанда (Сарыарқа) таралған. Үйіндіден шығысқа, күн шығатын жаққа қарай екі тас жал «мұрт» сияқты созылып жатады.'},
+  bilge:{e:1,t:'Білге қаған мен Күлтегін',x:'Білге қаған Екінші Шығыс түрік қағанатын 716–734 жылдары басқарды. Інісі Күлтегін — атақты қолбасшы, 731 жылы қайтыс болды. Оның құрметіне 732 жылы Орхон өзені бойында ескерткіш тас қойылды.'},
+  orkhon:{e:1,t:'Орхон-Енисей жазуы',x:'1889 жылы Н. Ядринцев тапты, 1893 жылы дат ғалымы Вильгельм Томсен оқып шықты. Жазу оңнан солға қарай оқылады. Көп сөзде дауысты дыбыстар жазылмайды: «Тәңірі» сөзі т-ң-р-і деп беріледі.'},
+  balbal:{e:1,t:'Балбал тастар',x:'Ескерткіштен шығысқа қарай тізбектеліп қойылған тастар. Көне түсінік бойынша әр балбал — батыр көзі тірісінде жеңген жауды бейнелейді.'},
+  yasawi:{e:1,t:'Түркістан және Қожа Ахмет Ясауи',x:'Қожа Ахмет Ясауи — XII ғасырда өмір сүрген ойшыл ақын, «Диуани хикмет» кітабының авторы. Түркістандағы кесенесі XIV ғасырдың соңында Әмір Темірдің бұйрығымен салынды. 2003 жылы ЮНЕСКО-ның Бүкіләлемдік мұра тізіміне енді.'},
+  khanate:{e:2,t:'Қазақ хандығының құрылуы',x:'1465 жылы Керей мен Жәнібек сұлтандар Шу өңірінде, Қозыбасыда Қазақ хандығын құрды. Мемлекеттің ұйтқысы — Әбілқайыр хандығынан көшіп келген ел.'},
+  jargy:{e:2,t:'«Жеті жарғы»',x:'Тәуке хан тұсында (1680–1715) қабылданған заңдар жинағы. Оны Төле би, Қазыбек би және Әйтеке би сияқты билермен бірге әзірледі. Жер дауы, неке, құн, жесір дауы, әскери міндет сияқты мәселелерді реттеді.'},
+  ordabasy:{e:2,t:'Ордабасы жиыны',x:'1726 жылы Ордабасы тауында үш жүздің өкілдері жиналып, жоңғарларға қарсы бірігуге шешім қабылдады. Әбілқайыр хан біріккен қолдың бас қолбасшысы болып сайланды.'},
+  anyrakay:{e:2,t:'Жоңғар шапқыншылығы',x:'1723 жыл — «Ақтабан шұбырынды, Алқакөл сұлама». 1728 жылы Бұланты өзені бойындағы шайқас (Қалмаққырылған). 1729 жылы Аңырақай шайқасында қазақ жасағы жоңғарларды жеңді.'},
+  alash:{e:3,t:'Алаш Орда',x:'1917 жылы желтоқсанда Орынборда өткен II жалпықазақ съезінде Алаш автономиясы жарияланып, Алаш Орда үкіметі құрылды. Төрағасы — Әлихан Бөкейхан.'},
+  baitursyn:{e:3,t:'Алаш зиялылары',x:'Ахмет Байтұрсынұлы қазақ әліпбиін реформалап, «Оқу құралы» оқулығын жазды және «Қазақ» газетінің (1913–1918) редакторы болды. Міржақып Дулатұлы «Оян, қазақ!» (1909) кітабын жазды. Мағжан Жұмабаевтың «Шолпан» жыр жинағы шықты.'},
+  soviet:{e:3,t:'Кеңестік кезең',x:'1931–1933 жылдардағы ашаршылық. 1937–1938 жылдардағы саяси қуғын-сүргін. 1954 жылдан басталған тың игеру. 1986 жылғы Желтоқсан көтерілісі. 1991 жылғы 29 тамызда Семей ядролық сынақ полигоны жабылды.'},
+  indep:{e:4,t:'Тәуелсіздік',x:'1991 жылы 16 желтоқсанда «Қазақстан Республикасының мемлекеттік тәуелсіздігі туралы» Конституциялық заң қабылданды.'},
+  symbols:{e:4,t:'Мемлекеттік рәміздер',x:'Ту: көгілдір түс, алтын күн, қалықтаған дала қыраны, ұлттық ою (авторы — Шәкен Ниязбеков). Елтаңба: шаңырақ пен қанатты тұлпарлар (авторлары — Жандарбек Мәлібекұлы мен Шотаман Уәлиханов). Әнұран: «Менің Қазақстаным» (2006), әні — Шәмші Қалдаяқов.'},
+  astana:{e:4,t:'Астана',x:'1997 жылы елорда Алматыдан Ақмолаға көшірілді, 1998 жылы қала Астана деп аталды. Бәйтерек монументінің шары 97 метр биіктікте тұр, бұл — 1997 жылдың белгісі.'}
+};
+
+/* ================= QUIZ BANKS ================= */
+const Q=[
+ [ {q:'Алтын адам қай қорғаннан табылды?',o:['Есік қорғаны','Берел қорғаны','Шілікті қорғаны'],e:'1969–1970 жылдары Кемел Ақышев Есік қорғанынан тапты.'},
+   {q:'Тұмар (Томирис) патшайым қай патшаның әскерін жеңді?',o:['II Кир','I Дарий','Ескендір Зұлқарнайын'],e:'Б.з.б. 530 жылы парсы патшасы II Кир жеңілді.'},
+   {q:'«Тиграхауда» сақтары қай өңірді мекендеді?',o:['Жетісу мен Тянь-Шань','Арал маңы','Сырдарияның төменгі ағысы'],e:'Тиграхауда — шошақ бөрікті сақтар, Жетісу мен Тянь-Шань өңірі.'},
+   {q:'Алтын адамның бас киіміндегі үш қабат нені бейнелейді?',o:['Үш әлемді: жер асты, жер беті, аспан','Үш жүзді','Жылдың үш мезгілін'],e:'Төменнен жоғарыға қарай: жер асты, жер беті және аспан.'},
+   {q:'«Мұртты қорғандар» қай мәдениетке тән?',o:['Тасмола мәдениеті','Беғазы-Дәндібай мәдениеті','Андронов мәдениеті'],e:'Мұртты қорғандар Орталық Қазақстандағы Тасмола мәдениетіне тән.'},
+   {q:'«Аң стилі» дегеніміз не?',o:['Бұйымдарды жануар бейнесімен әшекейлеу өнері','Аңшылық тәсілі','Киім тігу әдісі'],e:'Сақ шеберлері бұғы, барыс, арқар, грифон бейнелерін бұйымдарға салған.'} ],
+ [ {q:'Түрік қағанаты қай жылы құрылды?',o:['552 жылы','603 жылы','682 жылы'],e:'552 жылы Бумын қаған Түрік қағанатын құрды.'},
+   {q:'Күлтегін ескерткіші қай жылы орнатылды?',o:['732 жылы','552 жылы','1465 жылы'],e:'Күлтегін 731 жылы қайтыс болды, ескерткіш 732 жылы қойылды.'},
+   {q:'Орхон жазуын алғаш оқыған ғалым кім?',o:['Вильгельм Томсен','Шоқан Уәлиханов','Николай Ядринцев'],e:'Томсен 1893 жылы оқыды. Ядринцев 1889 жылы жазуларды тапқан.'},
+   {q:'Орхон жазуы қалай оқылады?',o:['Оңнан солға','Солдан оңға','Жоғарыдан төмен'],e:'Көне түркі руна жазуы оңнан солға қарай оқылады.'},
+   {q:'Күлтегін Білге қағанның кім болып келеді?',o:['Інісі','Әкесі','Ұлы'],e:'Күлтегін — Білге қағанның інісі, атақты қолбасшы.'},
+   {q:'Түркістандағы кесене кімнің құрметіне салынған?',o:['Қожа Ахмет Ясауи','Әл-Фараби','Арыстан баб'],e:'Кесенені XIV ғасырдың соңында Әмір Темір салдырды.'},
+   {q:'Балбал тастар ескерткіштен қай бағытқа қарай тізіледі?',o:['Шығысқа','Батысқа','Солтүстікке'],e:'Балбалдар ескерткіштен шығысқа қарай тізбектеліп қойылады.'} ],
+ [ {q:'Қазақ хандығы қай жылы құрылды?',o:['1465 жылы','1456 жылы','1511 жылы'],e:'1465 жылы Керей мен Жәнібек Қазақ хандығын құрды.'},
+   {q:'«Жеті жарғы» кімнің тұсында қабылданды?',o:['Тәуке хан','Қасым хан','Есім хан'],e:'Тәуке хан тұсында (1680–1715) қабылданды.'},
+   {q:'1723 жылғы қасірет қалай аталады?',o:['Ақтабан шұбырынды','Қалмаққырылған','Ордабасы'],e:'«Ақтабан шұбырынды, Алқакөл сұлама» — жоңғарлардың жаппай шабуылы.'},
+   {q:'1728 жылы қай жерде ірі жеңіске жетті?',o:['Бұланты өзені бойында','Аңырақайда','Отырарда'],e:'Бұланты шайқасы өткен жер «Қалмаққырылған» деп аталды.'},
+   {q:'1729 жылғы шешуші шайқас қалай аталады?',o:['Аңырақай шайқасы','Бұланты шайқасы','Талас шайқасы'],e:'Аңырақай шайқасында қазақ жасағы жоңғарларды жеңді.'},
+   {q:'Үш жүздің басы 1726 жылы қай жерде қосылды?',o:['Ордабасыда','Ұлытауда','Күлтөбеде'],e:'Ордабасы жиынында Әбілқайыр бас қолбасшы болып сайланды.'} ],
+ [ {q:'Алаш Орда үкіметі қай жылы құрылды?',o:['1917 жылы','1905 жылы','1920 жылы'],e:'1917 жылы желтоқсанда II жалпықазақ съезінде құрылды.'},
+   {q:'Алаш Орда үкіметінің төрағасы кім болды?',o:['Әлихан Бөкейхан','Ахмет Байтұрсынұлы','Міржақып Дулатұлы'],e:'Төраға — Әлихан Бөкейхан.'},
+   {q:'«Оян, қазақ!» кітабының авторы кім?',o:['Міржақып Дулатұлы','Мағжан Жұмабаев','Абай Құнанбайұлы'],e:'Кітап 1909 жылы жарық көрді.'},
+   {q:'Желтоқсан көтерілісі қай жылы болды?',o:['1986 жылы','1991 жылы','1979 жылы'],e:'1986 жылғы желтоқсанда Алматыда жастар көтерілді.'},
+   {q:'Семей ядролық сынақ полигоны қашан жабылды?',o:['1991 жылы 29 тамызда','1989 жылы 28 ақпанда','1993 жылы 15 қарашада'],e:'Полигонды жабу туралы жарлыққа 1991 жылы 29 тамызда қол қойылды.'},
+   {q:'Қазақстандағы ашаршылық қай жылдары болды?',o:['1931–1933 жылдары','1941–1945 жылдары','1954–1956 жылдары'],e:'1931–1933 жылдардағы ашаршылық — халықтың ең ауыр қасіреттерінің бірі.'} ],
+ [ {q:'Қазақстанның Тәуелсіздігі қашан жарияланды?',o:['1991 жылы 16 желтоқсанда','1990 жылы 25 қазанда','1995 жылы 30 тамызда'],e:'1991 жылы 16 желтоқсанда Конституциялық заң қабылданды.'},
+   {q:'Ұлттық валюта теңге қашан айналымға енді?',o:['1993 жылы 15 қарашада','1991 жылы 16 желтоқсанда','1997 жылы 10 желтоқсанда'],e:'Теңге 1993 жылы 15 қарашада енгізілді.'},
+   {q:'Қазіргі Конституция қай жылы қабылданды?',o:['1995 жылы','1993 жылы','1998 жылы'],e:'1995 жылы 30 тамызда республикалық референдумда қабылданды.'},
+   {q:'Елорда Ақмолаға қай жылы көшірілді?',o:['1997 жылы','1991 жылы','2001 жылы'],e:'1997 жылы көшірілді, 1998 жылы қала Астана деп аталды.'},
+   {q:'Мемлекеттік Тудағы құс қандай?',o:['Дала қыраны','Аққу','Тұрымтай'],e:'Тудың авторы — Шәкен Ниязбеков.'},
+   {q:'Елтаңбаның ортасында не бейнеленген?',o:['Шаңырақ','Бәйтерек','Алтын адам'],e:'Шаңырақ — ортақ үйдің, бірліктің белгісі.'} ]
+];
+
+/* ================= SPRITES ================= */
+function sprMound(r,stones){return mk(2*r+2,(r*1.4+4)|0,c=>{const cx=r+1,by=r*.95+1,ry=r*.45;
+  c.fillStyle='#213a35';c.beginPath();c.ellipse(cx,by+1,r,ry,0,0,7);c.fill();
+  c.fillStyle='#3d6150';c.beginPath();c.ellipse(cx,by,r,ry,0,0,Math.PI);c.ellipse(cx,by,r,r*.95,0,Math.PI,Math.PI*2);c.fill();
+  c.fillStyle='#507a5c';c.beginPath();c.ellipse(cx-r*.22,by-r*.42,r*.5,r*.3,0,0,7);c.fill();
+  for(let i=0;i<r*2;i++){c.fillStyle=rnd()<.5?'#6a9068':'#2f4f44';c.fillRect((cx-r*.8+rnd()*r*1.6)|0,(by-r*.7+rnd()*r*.9)|0,1,2)}
+  if(stones)for(let i=0;i<=12;i++){const a=i/12*Math.PI;c.fillStyle=i%2?'#a9aeb6':'#7d838c';c.fillRect((cx+Math.cos(a)*r*.96-1)|0,(by+Math.sin(a)*ry*.96-1)|0,3,2)}})}
+function sprYurt(top,band,door){return mk(52,44,c=>{
+  c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(26,39,24,5,0,0,7);c.fill();
+  c.fillStyle=top[1];c.fillRect(5,22,42,17);c.fillStyle=top[2];for(let x=5;x<47;x+=4)c.fillRect(x,22,1,17);
+  c.fillStyle=top[0];c.beginPath();c.ellipse(26,23,23,17,0,Math.PI,Math.PI*2);c.fill();
+  c.fillStyle=top[2];for(let i=-3;i<=3;i++)c.fillRect(26+i*6,9+Math.abs(i)*3,1,14-Math.abs(i)*3);
+  c.fillStyle=band;c.fillRect(5,23,42,2);c.fillStyle='#d9b45a';c.fillRect(5,25,42,1);
+  c.fillStyle='#7a4a2a';c.fillRect(22,5,8,3);
+  c.fillStyle='#d9b45a';c.fillRect(20,26,12,13);c.fillStyle=door;c.fillRect(21,27,10,12);c.fillStyle='#d9b45a';c.fillRect(25,31,2,2)})}
+function sprTree(a,b,d){return mk(22,28,c=>{c.fillStyle='rgba(0,0,0,.28)';c.fillRect(5,25,13,2);c.fillStyle='#4a3a2e';c.fillRect(10,16,3,10);
+  c.fillStyle=a;c.beginPath();c.arc(11,11,10,0,7);c.fill();c.fillStyle=b;c.beginPath();c.arc(9,9,7,0,7);c.fill();c.fillStyle=d;c.fillRect(6,6,3,2);c.fillRect(11,4,2,2)})}
+const sprPoplar=mk(12,34,c=>{c.fillStyle='rgba(0,0,0,.28)';c.fillRect(2,32,8,2);c.fillStyle='#4a3a2e';c.fillRect(5,26,2,7);c.fillStyle='#4f5e2c';c.beginPath();c.ellipse(6,15,5,14,0,0,7);c.fill();c.fillStyle='#6b7a3a';c.beginPath();c.ellipse(5,13,3,10,0,0,7);c.fill()});
+function sprStele(){return mk(10,20,c=>{c.fillStyle='rgba(0,0,0,.3)';c.fillRect(1,18,8,2);c.fillStyle='#8b8f96';c.fillRect(2,3,6,16);c.fillRect(3,2,4,1);c.fillStyle='#6a6f78';c.fillRect(7,3,1,16);
+  c.fillStyle='#d9b45a';c.fillRect(4,6,2,1);c.fillRect(3,8,4,1);c.fillRect(4,10,1,3);c.fillRect(3,14,3,1)})}
+function sprHorse(body,mane){return mk(22,16,c=>{c.fillStyle='rgba(0,0,0,.28)';c.fillRect(4,14,14,2);c.fillStyle=mane;c.fillRect(5,9,2,6);c.fillRect(13,9,2,6);c.fillStyle=body;c.fillRect(4,5,12,5);c.fillRect(14,2,3,5);c.fillRect(15,1,5,3);
+  c.fillStyle=mane;c.fillRect(2,5,2,6);c.fillRect(13,1,2,4);c.fillStyle='#111';c.fillRect(18,2,1,1)})}
+const sprCamel=mk(24,20,c=>{c.fillStyle='rgba(0,0,0,.28)';c.fillRect(4,18,16,2);c.fillStyle='#8a6a40';c.fillRect(6,12,2,7);c.fillRect(15,12,2,7);c.fillStyle='#b88f5c';c.fillRect(4,8,15,5);c.fillRect(7,5,4,3);c.fillRect(13,5,4,3);c.fillRect(18,3,2,7);c.fillRect(19,2,4,2);c.fillStyle='#111';c.fillRect(21,2,1,1)});
+function sprBanner(col,emb){return mk(12,26,c=>{c.fillStyle='#3a2c22';c.fillRect(2,0,1,26);c.fillStyle=col;c.fillRect(3,2,8,7);c.fillRect(3,9,6,1);c.fillStyle=emb;c.fillRect(6,4,2,3);c.fillRect(5,5,4,1)})}
+const sprPebble=mk(6,5,c=>{c.fillStyle='#7d838c';c.fillRect(0,2,6,3);c.fillRect(1,1,4,1);c.fillStyle='#a9aeb6';c.fillRect(1,2,2,1)});
+const sprPetro=mk(34,22,c=>{c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(17,19,16,3,0,0,7);c.fill();c.fillStyle='#5d5650';c.beginPath();c.moveTo(2,19);c.lineTo(6,5);c.lineTo(16,1);c.lineTo(28,4);c.lineTo(33,19);c.fill();
+  c.fillStyle='#7b726a';c.beginPath();c.moveTo(6,17);c.lineTo(8,7);c.lineTo(16,4);c.lineTo(26,6);c.lineTo(29,17);c.fill();
+  c.fillStyle='#d9b45a';[[10,10],[11,9],[12,10],[13,10],[11,12],[13,12],[18,8],[19,9],[20,9],[21,8],[19,11],[21,11],[23,12],[24,11]].forEach(p=>c.fillRect(p[0],p[1],1,1))});
+const sprBalbal=mk(10,18,c=>{c.fillStyle='rgba(0,0,0,.3)';c.fillRect(1,16,8,2);c.fillStyle='#8b8f96';c.fillRect(2,2,6,15);c.fillRect(3,1,4,1);c.fillStyle='#6a6f78';c.fillRect(7,2,1,15);c.fillStyle='#4a4f58';c.fillRect(3,5,1,1);c.fillRect(6,5,1,1);c.fillRect(4,7,2,1);c.fillRect(3,11,4,1);c.fillStyle='#b9bec6';c.fillRect(5,10,2,2)});
+const sprKultegin=mk(32,58,c=>{c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(16,55,15,3,0,0,7);c.fill();
+  c.fillStyle='#5f6f63';c.beginPath();c.ellipse(16,50,14,6,0,0,7);c.fill();c.fillStyle='#738878';c.beginPath();c.ellipse(16,49,12,4,0,0,7);c.fill();c.fillRect(13,43,6,4);
+  c.fillStyle='#9a9ea6';c.fillRect(8,10,16,38);c.fillStyle='#7d828b';c.fillRect(22,10,2,38);c.fillStyle='#6b6f78';c.fillRect(7,4,18,8);c.fillRect(9,2,14,2);c.fillStyle='#8b8f98';c.fillRect(10,5,4,3);c.fillRect(18,5,4,3);
+  c.fillStyle='#3e434b';for(let col=0;col<3;col++)for(let y=14;y<44;y+=3){if(rnd()<.85)c.fillRect(11+col*4,y,2,2)}});
+function sprTent(a,b){return mk(40,30,c=>{c.fillStyle='rgba(0,0,0,.28)';c.fillRect(3,27,34,3);c.fillStyle='#4a3a2e';c.fillRect(4,12,2,16);c.fillRect(34,12,2,16);
+  for(let i=0;i<8;i++){c.fillStyle=i%2?a:b;c.beginPath();c.moveTo(20,1);c.lineTo(2+i*4.5,13);c.lineTo(6.5+i*4.5,13);c.fill()}
+  c.fillStyle=a;c.fillRect(2,13,36,2);c.fillStyle='#c98c45';for(let i=0;i<5;i++)c.fillRect(9+i*5,20,4,4);c.fillStyle='#7a4a2a';c.fillRect(7,24,26,3)})}
+function dome(c,cx,by,r,a,b){c.fillStyle=a;c.beginPath();c.ellipse(cx,by,r,r*1.05,0,Math.PI,Math.PI*2);c.fill();c.fillStyle=b;for(let i=-3;i<=3;i++){c.fillRect(cx+i*r/4,by-r*Math.sqrt(1-(i/4)*(i/4))*1.02,1,r*Math.sqrt(1-(i/4)*(i/4)))}c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.ellipse(cx-r*.35,by-r*.6,r*.18,r*.3,0,0,7);c.fill()}
+const sprMausoleum=mk(170,122,c=>{
+  c.fillStyle='rgba(0,0,0,.3)';c.fillRect(6,114,160,7);
+  c.fillStyle='#c9a06a';c.fillRect(10,52,152,64);for(let y=54;y<116;y+=4){c.fillStyle='#b88f5c';c.fillRect(10,y,152,1)}
+  c.fillStyle='#b88f5c';c.fillRect(100,38,52,16);dome(c,126,40,27,'#2f7fb8','#256a9c');c.fillStyle='#d9b45a';c.fillRect(125,8,2,6);
+  c.fillStyle='#b88f5c';c.fillRect(22,48,34,8);dome(c,39,50,15,'#3a8fc6','#2f7fb8');
+  c.fillStyle='#d4ab74';c.fillRect(54,10,52,106);c.fillStyle='#b88f5c';c.fillRect(54,10,52,3);
+  c.fillStyle='#2f7fb8';c.fillRect(58,16,44,4);c.fillStyle='#5fb3d9';for(let x=60;x<100;x+=6)c.fillRect(x,17,3,2);
+  c.fillStyle='#24557c';c.beginPath();c.moveTo(64,116);c.lineTo(64,48);c.quadraticCurveTo(80,24,96,48);c.lineTo(96,116);c.fill();
+  c.fillStyle='#1a2f45';c.beginPath();c.moveTo(70,116);c.lineTo(70,54);c.quadraticCurveTo(80,38,90,54);c.lineTo(90,116);c.fill();
+  c.fillStyle='#5a3a22';c.fillRect(74,92,12,24);c.fillStyle='#d9b45a';c.fillRect(79,100,2,2);
+  c.fillStyle='#c09564';c.fillRect(50,8,6,108);c.fillRect(104,8,6,108);c.fillStyle='#2f7fb8';for(let y=20;y<110;y+=12){c.fillRect(51,y,4,3);c.fillRect(105,y,4,3)}
+  c.fillStyle='#2f7fb8';for(let x=14;x<160;x+=10){if(x>50&&x<110)continue;c.fillRect(x,66,6,8);c.fillStyle='#24557c';c.fillRect(x+1,68,4,6);c.fillStyle='#2f7fb8'}
+  c.fillStyle='#5fb3d9';c.fillRect(10,58,40,2);c.fillRect(110,58,52,2)});
+const sprThrone=mk(84,38,c=>{c.fillStyle='rgba(0,0,0,.3)';c.fillRect(2,34,80,4);c.fillStyle='#5a3a1e';c.fillRect(2,14,80,22);c.fillStyle='#6b4426';c.fillRect(2,14,80,4);
+  c.fillStyle='#a8322c';c.fillRect(22,18,40,18);c.fillStyle='#d9b45a';c.fillRect(22,18,40,1);c.fillRect(22,35,40,1);for(let i=0;i<5;i++){c.fillRect(27+i*7,24,3,3);c.fillRect(28+i*7,23,1,5)}
+  c.fillStyle='#d9b45a';c.fillRect(32,0,20,16);c.fillStyle='#a8322c';c.fillRect(35,3,14,12);c.fillStyle='#f3dc98';c.fillRect(41,0,2,3)});
+const sprWarTent=mk(36,30,c=>{c.fillStyle='rgba(0,0,0,.3)';c.fillRect(2,27,32,3);c.fillStyle='#7a5a3a';c.beginPath();c.moveTo(18,1);c.lineTo(2,28);c.lineTo(34,28);c.fill();c.fillStyle='#5f452c';c.beginPath();c.moveTo(18,1);c.lineTo(18,28);c.lineTo(34,28);c.fill();c.fillStyle='#2a1c14';c.beginPath();c.moveTo(18,14);c.lineTo(13,28);c.lineTo(23,28);c.fill();c.fillStyle='#d9b45a';c.fillRect(17,0,2,3)});
+const sprSpears=mk(20,26,c=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(1,24,18,2);c.fillStyle='#5a3a22';c.fillRect(1,16,18,2);for(let i=0;i<4;i++){c.fillStyle='#6b4426';c.fillRect(3+i*4,4,1,21);c.fillStyle='#c3cad3';c.fillRect(2+i*4,1,3,3);c.fillRect(3+i*4,0,1,1)}});
+const sprShelf=w=>mk(w,42,c=>{c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,38,w,4);c.fillStyle='#3a2616';c.fillRect(0,0,w,40);c.fillStyle='#4a321e';c.fillRect(2,2,w-4,36);
+  const cols=['#7a2a2a','#2a4a6a','#5a4a2a','#3a5a3a','#6a5a3a','#4a3a5a','#8a6a3a','#2a3a3a'];
+  for(let r=0;r<3;r++){let x=3;while(x<w-4){const bw=2+(rnd()*3|0),bh=7+(rnd()*3|0);if(rnd()<.12){x+=bw;continue}c.fillStyle=cols[(rnd()*cols.length)|0];c.fillRect(x,4+r*12+(10-bh),bw,bh);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x,4+r*12+(10-bh)+2,bw,1);x+=bw+1}
+    c.fillStyle='#2a1a0e';c.fillRect(2,14+r*12,w-4,2)}});
+const sprDesk=mk(46,26,c=>{c.fillStyle='rgba(0,0,0,.35)';c.fillRect(2,22,42,4);c.fillStyle='#4a2e1a';c.fillRect(2,8,42,16);c.fillStyle='#6b4426';c.fillRect(2,6,42,5);
+  c.fillStyle='#e8dcc0';c.fillRect(8,4,10,6);c.fillRect(20,5,8,5);c.fillStyle='#b9ad92';c.fillRect(9,6,8,1);c.fillRect(9,8,6,1);
+  c.fillStyle='#2f4f3f';c.fillRect(34,0,6,3);c.fillStyle='#d9b45a';c.fillRect(36,3,2,4);c.fillStyle='#fff3c4';c.fillRect(35,3,4,1)});
+const sprSafe=mk(20,24,c=>{c.fillStyle='rgba(0,0,0,.35)';c.fillRect(1,21,18,3);c.fillStyle='#2f3f3a';c.fillRect(1,2,18,20);c.fillStyle='#3d524b';c.fillRect(3,4,14,16);c.fillStyle='#9aa79f';c.beginPath();c.arc(10,12,4,0,7);c.fill();c.fillStyle='#2f3f3a';c.fillRect(9,9,2,4);c.fillStyle='#d9b45a';c.fillRect(15,11,2,3)});
+const sprCabinet=mk(30,24,c=>{c.fillStyle='rgba(0,0,0,.35)';c.fillRect(1,21,28,3);c.fillStyle='#5a3a22';c.fillRect(1,2,28,20);for(let r=0;r<3;r++)for(let k=0;k<3;k++){c.fillStyle='#6b4a2e';c.fillRect(3+k*9,4+r*6,8,5);c.fillStyle='#d9b45a';c.fillRect(6+k*9,6+r*6,2,1)}});
+const sprGlobe=mk(16,22,c=>{c.fillStyle='rgba(0,0,0,.3)';c.fillRect(2,20,12,2);c.fillStyle='#5a3a22';c.fillRect(7,13,2,7);c.fillRect(4,19,8,2);c.strokeStyle='#d9b45a';c.lineWidth=1;c.beginPath();c.arc(8,8,6.5,0,7);c.stroke();c.fillStyle='#2a5a6a';c.beginPath();c.arc(8,8,5,0,7);c.fill();c.fillStyle='#6a8a4a';c.fillRect(5,6,3,2);c.fillRect(9,9,3,2)});
+function sprTowerB(w,h,col,win){return mk(w,h,c=>{c.fillStyle=col;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(0,0,Math.ceil(w/3),h);for(let y=4;y<h-2;y+=5)for(let x=2;x<w-2;x+=4){c.fillStyle=rnd()<.3?win:'rgba(20,40,70,.35)';c.fillRect(x,y,2,3)}})}
+const sprBaiterek=mk(52,178,c=>{
+  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(26,174,22,4,0,0,7);c.fill();
+  c.fillStyle='#cfd6dd';c.fillRect(10,166,32,9);c.fillStyle='#e9eef2';c.fillRect(12,164,28,4);
+  for(let y=58;y<166;y++){const t=(y-58)/108,w=6+t*10;c.fillStyle='#eef2f5';c.fillRect(26-w,y,w*2,1);if(y%6===0){c.fillStyle='#9fb0bd';c.fillRect(26-w,y,w*2,1)}}
+  c.strokeStyle='#b9c6d0';c.lineWidth=1;for(let y=60;y<164;y+=8){c.beginPath();c.moveTo(20,y);c.lineTo(32,y+8);c.moveTo(32,y);c.lineTo(20,y+8);c.stroke()}
+  c.strokeStyle='#eef2f5';c.lineWidth=2;[[-22,-6],[-15,-16],[-6,-20],[6,-20],[15,-16],[22,-6]].forEach(([dx,dy])=>{c.beginPath();c.moveTo(26,60);c.quadraticCurveTo(26+dx*.4,48,26+dx,30+dy*.3);c.stroke()});
+  const g=c.createRadialGradient(22,22,2,26,28,16);g.addColorStop(0,'#fff6c8');g.addColorStop(.4,'#f0c24a');g.addColorStop(1,'#a8781e');c.fillStyle=g;c.beginPath();c.arc(26,28,14,0,7);c.fill();
+  c.fillStyle='rgba(255,255,255,.6)';c.fillRect(20,20,3,3)});
+const sprFlag=mk(28,52,c=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(0,50,6,2);c.fillStyle='#e6e9ec';c.fillRect(2,0,2,51);c.fillStyle='#00afca';c.fillRect(4,3,23,14);c.fillStyle='#f6d34a';c.fillRect(5,4,2,12);c.beginPath();c.arc(17,8,3,0,7);c.fill();c.fillRect(12,12,10,1);c.fillRect(14,13,6,1)});
+const sprBench=mk(20,10,c=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(1,8,18,2);c.fillStyle='#7a5a3a';c.fillRect(1,2,18,3);c.fillRect(1,5,18,2);c.fillStyle='#3a3f45';c.fillRect(2,7,2,2);c.fillRect(16,7,2,2)});
+const sprLamp=mk(8,28,c=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(1,26,6,2);c.fillStyle='#3a3f45';c.fillRect(3,4,2,23);c.fillStyle='#f6e7a8';c.fillRect(1,1,6,4)});
+function sprStand(col){return mk(36,30,c=>{c.fillStyle='rgba(0,0,0,.28)';c.fillRect(4,27,28,3);c.fillStyle='#3a3f45';c.fillRect(8,18,2,10);c.fillRect(26,18,2,10);c.fillStyle=col;c.fillRect(2,2,32,18);c.fillStyle='#f3dc98';c.fillRect(2,2,32,2);c.fillStyle='rgba(255,255,255,.7)';c.fillRect(6,7,14,2);c.fillRect(6,11,22,1);c.fillRect(6,14,18,1)})}
+const sprMonument=mk(18,46,c=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(1,43,16,3);c.fillStyle='#d8d4cb';c.fillRect(2,36,14,8);c.fillStyle='#eee9de';c.fillRect(6,8,6,30);c.fillStyle='#e0b84a';c.fillRect(7,0,4,9);c.fillRect(5,3,8,2)});
+function sprBuildRow(w){return mk(w,96,c=>{const g=c.createLinearGradient(0,0,0,96);g.addColorStop(0,'#6fb6e6');g.addColorStop(1,'#cbe7f4');c.fillStyle=g;c.fillRect(0,0,w,96);
+  c.fillStyle='#ffffff';for(let i=0;i<6;i++){const x=rnd()*w,y=6+rnd()*18;c.globalAlpha=.85;c.beginPath();c.ellipse(x,y,22,5,0,0,7);c.ellipse(x+12,y-3,12,5,0,0,7);c.fill()}c.globalAlpha=1;
+  c.fillStyle='#e8c9a0';c.beginPath();c.moveTo(70,92);c.lineTo(96,40);c.lineTo(122,92);c.fill();c.fillStyle='#d8b48a';c.beginPath();c.moveTo(96,40);c.lineTo(122,92);c.lineTo(104,92);c.fill();
+  let x=130;while(x<w-20){const bw=16+rnd()*22|0,bh=30+rnd()*50|0;if(Math.abs(x-w/2)<50){x+=10;continue}c.drawImage(sprTowerB(bw,bh,rnd()<.5?'#6f9fc4':'#8db2cc','#fff3c4'),x,96-bh);x+=bw+2+rnd()*8}
+  c.fillStyle='#f4f1e6';c.fillRect(w-150,62,60,34);c.fillStyle='#2f7fb8';c.beginPath();c.ellipse(w-120,62,16,14,0,Math.PI,2*Math.PI);c.fill();c.fillStyle='#d9b45a';c.fillRect(w-121,44,2,6);
+  c.fillStyle='#4f8a46';c.fillRect(0,90,w,6)})}
+
+/* ================= WORLD HELPERS ================= */
+function tiles(c,w,h,cols,s){for(let y=0;y<h;y+=s)for(let x=0;x<w;x+=s){c.fillStyle=cols[(rnd()*cols.length)|0];c.fillRect(x,y,s,s)}}
+function specks(c,w,h,n,cols,y0=0){for(let i=0;i<n;i++){const x=rnd()*w|0,y=y0+rnd()*(h-y0)|0;c.fillStyle=cols[(rnd()*cols.length)|0];c.fillRect(x,y,1,rnd()<.7?2:1)}}
+function path(c,pts,cols,wd){for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  for(let t=0;t<=d;t+=3){const x=a[0]+(b[0]-a[0])*t/d,y=a[1]+(b[1]-a[1])*t/d;c.fillStyle=cols[(rnd()*cols.length)|0];c.fillRect((x-wd/2+rnd()*3)|0,(y-wd/3+rnd()*2)|0,(wd+rnd()*3)|0,(wd*.55)|0)}}}
+function mountains(c,w,base,n,snow,a,b){for(let i=0;i<n;i++){const x=i*(w/n)+rnd()*18-6,h=28+rnd()*20,ww=40+rnd()*18;
+  for(let r=0;r<h;r++){const q=ww*r/h;c.fillStyle=r<h*.3?snow[0]:a;c.fillRect((x-q/2)|0,(base-h+r)|0,Math.ceil(q/2),1);c.fillStyle=r<h*.3?snow[1]:b;c.fillRect(x|0,(base-h+r)|0,Math.ceil(q/2),1)}}}
+function put(W,spr,x,y,ox,oy,ob){W.statics.push({spr,x,y,ox,oy});if(ob)W.obs.push(ob)}
+const E_=(x,y,rx,ry)=>({x,y,rx,ry});
+
+/* ================= ERAS ================= */
+const ERAS=[
+{ id:'saka', name:'Сақ кезеңі', place:'Есік қорғаны', period:'б.з.б. VII–III ғасырлар', short:'Ежелгі жәдігерлер мен қорғандар.',
+  w:704,h:480, spawn:[92,412], portal:[645,236], fx:['rgba(47,214,195,A)','rgba(243,220,152,A)'], bg:'#0b1c30',
+  artName:'«Аң стилі» бұйымдарын',
+  tasks:[{id:'meet',t:'Тұмар ханыммен сөйлес'},{id:'map',t:'Сақ тайпаларының мекенін картада белгіле'},{id:'alt',t:'Алтын адамның «Үш әлем» символын талда'},{id:'war',t:'Кир мен Томирис соғысының бейнесін құрастыр'},{id:'murt',t:'Мұртты қорғанның орналасу жүйесін шеш'}],
+  arts:[{id:'deer',x:330,y:168,n:'Алтын бұғы',x2:'Аяғын бүгіп жатқан бұғы — сақтардың «аң стиліндегі» ең танымал бейнесі. Ол күнмен және жаңарумен байланыстырылады.'},
+        {id:'barys',x:528,y:402,n:'Қар барысы бейнеленген қаптырма',x2:'Барыс — Жетісу сақтары жиі бейнелеген жыртқыш. Алтын адамның бас киімінде де барыстар бар.'},
+        {id:'griffin',x:150,y:112,n:'Самұрық (грифон) мүсіні',x2:'Құс тұмсықты, арыстан денелі қиял-ғажайып аң. Көне аңыздарда грифондар алтын қазынаны күзетеді.'}],
+  npcs:[{k:'tomiris',x:250,y:318},{k:'altyn',x:400,y:262}],
+  intro:['Бірінші аялдама — Сақ дәуірі. Біз Жетісудағы Есік қорғанының қасындамыз.','Тұмар ханымды тап. Ол саған не істеу керегін айтады. Тапсырмаларды орындап, «аң стиліндегі» үш бұйымды жина.'],
+  block:(x,y)=>y<62+10*Math.sin(x/45)+13,
+  build(W,c){
+    const w=W.w,h=W.h;tiles(c,w,h,['#2c4a44','#31524a','#294640'],8);specks(c,w,h,1500,['#44695a','#44695a','#7d7a4c','#d9b45a','#b9cfe0']);
+    [[[90,410],[180,350],[250,332],[330,292],[400,280],[520,252],[640,248]],[[250,332],[160,262],[122,242]],[[400,280],[500,340],[572,380]],[[250,332],[256,170]]].forEach(p=>path(c,p,['#5b4e46','#66574a'],10));
+    c.fillStyle='#16243f';c.fillRect(0,0,w,50);mountains(c,w,50,17,['#c9d6e6','#9fb0c8'],'#3d4d70','#2c3956');
+    for(let x=0;x<w;x++){const y=(62+10*Math.sin(x/45))|0;c.fillStyle='#3d463f';c.fillRect(x,y-9,1,19);c.fillStyle='#1d5873';c.fillRect(x,y-7,1,15);c.fillStyle='#2b7d95';c.fillRect(x,y-4,1,7);if((x*7)%13===0){c.fillStyle='#7fd0d8';c.fillRect(x,y-3+(x*5)%6,2,1)}}
+    for(let i=0;i<14;i++){const t=i/13;c.fillStyle=i%2?'#8b8f96':'#6f747c';c.fillRect((593+t*52)|0,(337-t*t*16)|0,3,2);c.fillRect((593+t*52)|0,(355+t*t*16)|0,3,2)}
+    const pm=(x,y,r,s)=>put(W,sprMound(r,s),x,y,r+1,r*.95+1,E_(x,y,r*.92,r*.42));
+    pm(400,215,46,true);pm(575,345,26);pm(480,125,20);pm(612,132,16);pm(60,330,18);pm(300,455,14);
+    put(W,sprYurt(['#e6dcc2','#d9cdb0','#b9a987'],'#a8322c','#6e2a22'),200,312,26,40,E_(200,304,23,9));
+    const bn=sprBanner('#1f8f8a','#d9b45a');put(W,bn,168,318,2,25,E_(168,318,2,2));put(W,bn,232,300,2,25,E_(232,300,2,2));
+    put(W,sprStele(),120,232,5,19,E_(120,231,4,3));[[108,240],[134,238],[114,222]].forEach(p=>put(W,sprPebble,p[0],p[1],3,4));
+    put(W,sprPetro,256,150,17,20,E_(256,147,14,4));
+    const tr=sprTree('#1c3a37','#2b5148','#3a6a58');[[40,200],[30,120],[200,118],[560,95],[684,330],[660,444],[350,404],[130,462],[436,446],[690,170]].forEach(p=>put(W,tr,p[0],p[1],11,27,E_(p[0],p[1]-1,3,2)));
+    const hs=sprHorse('#6b4630','#2a1c14');[[300,410],[222,442],[520,300]].forEach(p=>put(W,hs,p[0],p[1],11,15,E_(p[0],p[1]-1,8,3)));
+  },
+  spots:E=>[
+    {x:250,y:318,r:24,label:'Сөйлесу',mark:!E.done.meet,act:sakaTomiris},
+    {x:400,y:262,r:24,label:'Сөйлесу',mark:E.done.meet&&!E.done.alt,act:sakaAltyn},
+    {x:120,y:232,r:22,label:'Оқу',mark:E.done.meet&&!E.done.map,act:sakaStele},
+    {x:256,y:160,r:24,label:'Құрастыру',mark:E.done.meet&&!E.done.war,act:sakaWar,my:142},
+    {x:575,y:361,r:26,label:'Зерттеу',mark:E.done.meet&&!E.done.murt,act:sakaMurt,my:330}]
+},
+{ id:'turk', name:'Түрік қағанаты', place:'Түркістан және Орхон', period:'VI–VIII ғасырлар, орта ғасырлар', short:'Руна жазулары мен ұлы дала мәдениеті.',
+  w:760,h:500, spawn:[110,455], portal:[690,452], fx:['rgba(255,214,150,A)','rgba(255,240,200,A)'], bg:'#3a2a2a',
+  artName:'Түрік жәдігерлерін',
+  tasks:[{id:'meet',t:'Білге қағанмен сөйлес'},{id:'runes',t:'Күлтегін тасындағы руна жазуын оқы'},{id:'balbal',t:'Үш балбал тасты зертте'},{id:'chrono',t:'Түркістанда оқиғаларды хронологиямен ретте'}],
+  arts:[{id:'crown',x:110,y:250,n:'Білге қағанның алтын тәжі',x2:'2001 жылы Білге қаған кешенін қазу кезінде табылған алтын тәж. Оның ұшында қанатын жайған құс бейнесі бар.'},
+        {id:'cup',x:470,y:430,n:'Тамғалы күміс тостаған',x2:'Түрік ақсүйектері күміс ыдыстар ұстаған. Оларда рулық белгі — тамғалар кездеседі.'},
+        {id:'head',x:705,y:215,n:'Күлтегін мүсінінің басы',x2:'Ескерткіш кешенінен табылған мәрмәр мүсін. Ол түрік өнерінің шебер үлгісі саналады.'}],
+  npcs:[{k:'bilge',x:250,y:350},{k:'yasawi',x:390,y:152}],
+  intro:['Енді Түрік қағанаты дәуіріне келдік. Ұлы далада тасқа қашалған сөз сақталған.','Білге қағанды тап. Күлтегін тасындағы руна жазуын оқы, балбалдарды зертте, ал Түркістанда Ясауи шәкіртіне жолық.'],
+  block:(x,y)=>y<56||x<26+8*Math.sin(y/40)+14,
+  build(W,c){
+    const w=W.w,h=W.h;tiles(c,w,h,['#6f6a3c','#76703f','#68653a'],8);specks(c,w,h,1500,['#8a8450','#9b8a52','#c9a35a','#5b5a33','#a3592f']);
+    const pc=['#9a7a52','#a6855a','#8e6f4a'];[[[110,455],[250,400],[390,300],[390,165]],[[390,300],[560,330],[690,452]],[[250,400],[250,362]],[[250,400],[150,300],[110,256]],[[390,300],[520,360],[470,430]],[[560,330],[700,230]]].forEach(p=>path(c,p,pc,11));
+    const g=c.createLinearGradient(0,0,0,56);g.addColorStop(0,'#f2a65a');g.addColorStop(1,'#d9736a');c.fillStyle=g;c.fillRect(0,0,w,56);
+    c.fillStyle='#ffe2a0';c.beginPath();c.arc(560,40,14,0,7);c.fill();mountains(c,w,56,15,['#c97a7a','#b56a6a'],'#7a4a6a','#5f3a58');
+    for(let y=56;y<h;y++){const x=(26+8*Math.sin(y/40))|0;c.fillStyle='#8a7a52';c.fillRect(0,y,x+12,1);c.fillStyle='#2f6f8a';c.fillRect(0,y,x+8,1);c.fillStyle='#3f8aa5';c.fillRect(0,y,x+2,1);if(y%9===0){c.fillStyle='#ffd9a0';c.fillRect(x-6+(y*3)%5,y,2,1)}}
+    put(W,sprMausoleum,390,128,85,120,{r:[305,64,475,128]});
+    const tA=sprTent('#a8322c','#efe2c0'),tB=sprTent('#2f7fb8','#efe2c0');put(W,tA,240,180,20,28,E_(240,176,17,5));put(W,tB,560,180,20,28,E_(560,176,17,5));put(W,sprCamel,300,212,12,19,E_(300,210,9,3));put(W,sprCamel,610,215,12,19,E_(610,213,9,3));
+    put(W,sprYurt(['#b8433a','#9a3a32','#7a2a24'],'#e2c16a','#3a1a14'),180,322,26,40,E_(180,314,23,9));put(W,sprBanner('#a8322c','#e2c16a'),210,330,2,25,E_(210,330,2,2));
+    put(W,sprKultegin,560,300,16,56,E_(560,298,12,5));
+    [[612,318],[640,330],[668,342]].forEach(p=>put(W,sprBalbal,p[0],p[1],5,17,E_(p[0],p[1]-1,4,2)));
+    [[60,180],[90,120],[150,380],[300,470],[450,240],[520,470],[740,300],[720,120],[640,420],[200,230]].forEach(p=>put(W,sprPoplar,p[0],p[1],6,33,E_(p[0],p[1]-1,2,2)));
+    const hs=sprHorse('#8a5a30','#3a2414');[[340,420],[600,420]].forEach(p=>put(W,hs,p[0],p[1],11,15,E_(p[0],p[1]-1,8,3)));
+  },
+  spots:E=>[
+    {x:250,y:350,r:24,label:'Сөйлесу',mark:!E.done.meet,act:turkBilge},
+    {x:560,y:310,r:26,label:'Оқу',mark:E.done.meet&&!E.done.runes,act:turkRunes,my:258},
+    ...[[612,318,'b1'],[640,330,'b2'],[668,342,'b3']].map(([x,y,id],i)=>({x,y,r:15,label:'Қарау',mark:E.done.meet&&!E.done[id],act:()=>turkBalbal(id,i),my:y-8})),
+    {x:390,y:152,r:24,label:'Сөйлесу',mark:E.done.meet&&!E.done.chrono,act:turkYasawi}]
+},
+{ id:'khan', name:'Қазақ хандығы', place:'Хан ордасы және жоңғарларға қарсы майдан', period:'XV–XVIII ғасырлар', short:'Мемлекеттілік, заңдар және ел қорғау шайқастары.',
+  w:820,h:520, spawn:[70,470], portal:[770,478], fx:['rgba(255,255,255,A)','rgba(255,230,120,A)'], bg:'#3c6a3a',
+  artName:'Хандық жәдігерлерін',
+  tasks:[{id:'meet',t:'Керей мен Жәнібек хандармен сөйлес'},{id:'jargy',t:'Тәуке ханның «Жеті жарғы» заңдарын талда'},{id:'strategy',t:'Әбілқайыр ханның стратегиялық миссияларын орында'},{id:'battle',t:'Қабанбай батырмен бірге шайқасқа куә бол'}],
+  arts:[{id:'tu',x:300,y:430,n:'Хан туының жез ұшы',x2:'Ту — ел бірлігінің белгісі. Жорықта ту ұстаған батыр қолдың алдында жүрген.'},
+        {id:'helm',x:730,y:455,n:'Батыр дулығасы',x2:'Темір дулыға мен сауыт жоңғар соғыстарында батырлардың басты қорғаны болды.'},
+        {id:'dombyra',x:110,y:360,n:'Ескі домбыра',x2:'Тарихи күйлер оқиғаны дыбыспен сақтаған. «Ақсақ құлан», «Елім-ай» сияқты шығармалар халық жадын ұрпаққа жеткізді.'}],
+  npcs:[{k:'kerey',x:190,y:268},{k:'janibek',x:214,y:268},{k:'tauke',x:400,y:228},{k:'tole',x:348,y:238},{k:'kazybek',x:452,y:238},{k:'aiteke',x:476,y:228},{k:'abylkhair',x:610,y:340},{k:'kabanbai',x:745,y:215}],
+  intro:['Қазақ хандығы дәуіріне келдік. Мұнда мемлекет құрылып, заң жазылып, ел қорғалды.','Керей мен Жәнібек хандардан бастайық. Содан кейін Тәуке ханның ордасына бар, Әбілқайыр ханға көмектес және Қабанбай батырдың шайқасына куә бол.'],
+  block:(x,y)=>y<60,
+  build(W,c){
+    const w=W.w,h=W.h;tiles(c,w,h,['#5d8a3f','#64923f','#56823b'],8);specks(c,w,h,1700,['#79a84d','#79a84d','#c94a3a','#f2d24a','#e8e8e8','#4a7a35']);
+    for(let i=0;i<220;i++){const x=640+rnd()*180,y=150+rnd()*350;c.fillStyle=rnd()<.5?'#7a6a3a':'#6a5a32';c.fillRect(x|0,y|0,6,4)}
+    const pc=['#a08a5a','#ac966a'];[[[70,470],[200,400],[400,330],[400,250]],[[200,400],[200,290]],[[400,330],[600,360],[770,478]],[[600,360],[745,230]],[[200,400],[110,366]],[[400,330],[300,430]]].forEach(p=>path(c,p,pc,11));
+    const g=c.createLinearGradient(0,0,0,60);g.addColorStop(0,'#6fb6e6');g.addColorStop(1,'#bfe0f0');c.fillStyle=g;c.fillRect(0,0,w,60);mountains(c,w,60,18,['#ffffff','#dfe8f0'],'#6a86a6','#56708f');
+    put(W,sprYurt(['#f4efe2','#e6dcc2','#c9bc9a'],'#2f5f9e','#2f5f9e'),160,242,26,40,E_(160,234,23,9));
+    put(W,sprYurt(['#f4efe2','#e6dcc2','#c9bc9a'],'#a8322c','#6e2a22'),400,160,26,40,E_(400,152,23,9));
+    [[270,160],[530,160],[300,320],[120,170],[520,250]].forEach((p,i)=>put(W,sprYurt(['#ece4d0','#ddd2b6','#bdb08e'],i%2?'#2f7a5e':'#2f5f9e','#5a3a22'),p[0],p[1],26,40,E_(p[0],p[1]-8,23,9)));
+    put(W,sprThrone,400,212,42,36,{r:[360,196,440,212]});
+    const bb=sprBanner('#2f8fc6','#f3dc98');[[340,196],[460,196],[232,272],[148,272]].forEach(p=>put(W,bb,p[0],p[1],2,25,E_(p[0],p[1],2,2)));
+    [[600,292],[662,300],[575,395],[700,330]].forEach(p=>put(W,sprWarTent,p[0],p[1],18,28,E_(p[0],p[1]-3,15,5)));
+    [[560,320],[690,410]].forEach(p=>put(W,sprSpears,p[0],p[1],10,25,E_(p[0],p[1]-1,9,2)));
+    const jb=sprBanner('#5a1414','#1a0a0a');[[792,120],[806,150],[780,170]].forEach(p=>put(W,jb,p[0],p[1],2,25));
+    const tr=sprTree('#2f6a35','#3f7f42','#5a9a50');[[40,250],[60,140],[260,470],[470,470],[520,90],[700,100],[30,380],[340,90]].forEach(p=>put(W,tr,p[0],p[1],11,27,E_(p[0],p[1]-1,3,2)));
+    const hs=sprHorse('#7a4a2a','#2a1a10'),hw=sprHorse('#d9d2c2','#8a8478');[[500,440],[540,470],[460,410]].forEach((p,i)=>put(W,i?hs:hw,p[0],p[1],11,15,E_(p[0],p[1]-1,8,3)));
+    W.dyn.push({x:640,y:362,fire:1},{x:690,y:440,fire:1},{x:790,y:100,smoke:1},{x:770,y:140,smoke:1});W.obs.push(E_(640,361,5,3),E_(690,439,5,3));
+    W.lamps.push([640,358],[690,436]);
+  },
+  spots:E=>[
+    {x:200,y:268,r:28,label:'Сөйлесу',mark:!E.done.meet,act:khanKerey,mx:190},
+    {x:400,y:232,r:28,label:'Сөйлесу',mark:E.done.meet&&!E.done.jargy,act:khanTauke},
+    {x:610,y:340,r:24,label:'Сөйлесу',mark:E.done.meet&&!E.done.strategy,act:khanAbylkhair},
+    {x:745,y:215,r:24,label:'Сөйлесу',mark:E.done.meet&&!E.done.battle,act:khanKabanbai}]
+},
+{ id:'arch', name:'Кеңестік дәуір', place:'Мемлекеттік архив', period:'XX ғасыр', short:'Өткенді сақтау және архивтер құпиясы.',
+  w:720,h:480, spawn:[360,452], portal:[360,82], fx:['rgba(255,240,200,A)','rgba(180,220,255,A)'], bg:'#120d0a', dark:true,
+  artName:'Жоғалған құжаттарды',
+  tasks:[{id:'meet',t:'Мұрағатшы Сәуле апаймен сөйлес'},{id:'clue',t:'Әлихан Бөкейханның естелігін тыңда'},{id:'safe',t:'Ескі сейфтің кодын тап'},{id:'people',t:'Алаш зиялыларын еңбектерімен сәйкестендір'},{id:'chrono',t:'Картотекадағы құжаттарды хронологиямен ретте'}],
+  arts:[{id:'alashdoc',hidden:1,n:'Алаш Орда үндеуі (1917)',x2:'II жалпықазақ съезінің шешімі: Алаш автономиясы жарияланды, Алаш Орда үкіметі құрылды.'},
+        {id:'gazet',x:92,y:268,n:'«Қазақ» газетінің нөмірі (1913)',x2:'1913–1918 жылдары Орынборда шыққан газет. Редакторы — Ахмет Байтұрсынұлы. Газет ұлттық сананы оятты.'},
+        {id:'dec86',x:640,y:268,n:'Желтоқсан куәлігі (1986)',x2:'1986 жылғы желтоқсанда Алматыда жастар әділетсіздікке қарсы шықты. Бұл — тәуелсіздікке бастаған алғашқы қадамдардың бірі.'},
+        {id:'semei',x:360,y:175,n:'Семей полигонын жабу туралы жарлық (1991)',x2:'40 жылдан астам уақыт ядролық сынақ жүрген полигон 1991 жылы 29 тамызда жабылды. Оған «Невада–Семей» қозғалысы ықпал етті.'}],
+  npcs:[{k:'archivist',x:300,y:378},{k:'bokeikhan',x:150,y:160},{k:'baitursyn',x:590,y:160}],
+  intro:['Біз ХХ ғасырға, Мемлекеттік архивке келдік. Мұнда шаң басқан, жартылай қараңғы бөлмелер бар.','Көлбеңнің көлеңкелері құжаттарды өшіріп жатыр. Мұрағатшы Сәуле апайдан баста. Шамның жарығымен жүр, құжаттар жылтырап көрінеді.'],
+  block:(x,y)=>x<28||x>692||y<64||y>466,
+  build(W,c){
+    const w=W.w,h=W.h;
+    for(let y=0;y<h;y+=10)for(let x=-(y/10%2)*20;x<w;x+=40){c.fillStyle=['#4a3220','#523824','#45301e'][(rnd()*3)|0];c.fillRect(x,y,39,9);c.fillStyle='#2a1c12';c.fillRect(x,y+9,40,1);c.fillRect(x+39,y,1,10)}
+    specks(c,w,h,500,['#6b4a2e','#3a2616']);
+    c.fillStyle='#2a2420';c.fillRect(0,0,w,58);for(let y=0;y<58;y+=8)for(let x=(y/8%2)*10;x<w;x+=20){c.fillStyle='#3a332c';c.fillRect(x,y,19,7)}
+    [[100,14],[240,14],[480,14],[620,14]].forEach(([x,y])=>{c.fillStyle='#1a2a44';c.fillRect(x-12,y,24,30);c.beginPath();c.ellipse(x,y,12,8,0,Math.PI,2*Math.PI);c.fill();c.fillStyle='#6a86b6';c.fillRect(x-1,y-6,2,36);c.fillRect(x-12,y+12,24,2)});
+    c.fillStyle='#1a120c';c.fillRect(0,0,24,h);c.fillRect(w-24,0,24,h);c.fillRect(0,h-10,w,10);
+    c.fillStyle='#3a2616';c.fillRect(330,30,60,30);c.fillStyle='#120c08';c.beginPath();c.moveTo(336,62);c.lineTo(336,40);c.quadraticCurveTo(360,22,384,40);c.lineTo(384,62);c.fill();
+    c.fillStyle='#5a1a1a';c.fillRect(300,412,120,40);c.fillStyle='#7a2a2a';c.fillRect(304,416,112,32);c.fillStyle='#d9b45a';for(let i=0;i<7;i++)c.fillRect(312+i*15,430,6,4);
+    const rows=[[118,[[50,180],[230,320],[400,490],[540,670]]],[232,[[50,180],[230,320],[400,490],[540,670]]],[316,[[50,190],[530,670]]]];
+    rows.forEach(([by,segs])=>segs.forEach(([x1,x2])=>put(W,sprShelf(x2-x1),x1,by,0,40,{r:[x1,by-22,x2,by]})));
+    put(W,sprDesk,300,400,23,24,{r:[278,386,322,400]});put(W,sprSafe,660,420,10,23,{r:[651,404,669,420]});put(W,sprCabinet,470,412,15,23,{r:[456,398,484,412]});
+    put(W,sprGlobe,560,420,8,21,E_(560,419,5,2));put(W,sprGlobe,120,420,8,21,E_(120,419,5,2));
+    W.lamps.push([300,392,64],[100,40,36],[620,40,36],[240,40,30],[480,40,30]);
+    W.dyn.push({x:100,y:60,shaft:1},{x:240,y:60,shaft:1},{x:480,y:60,shaft:1},{x:620,y:60,shaft:1});
+  },
+  spots:E=>[
+    {x:300,y:384,r:30,label:'Сөйлесу',mark:!E.done.meet,act:archKeeper},
+    {x:150,y:160,r:26,label:'Тыңдау',mark:E.done.meet&&!E.done.clue,act:archBokeikhan},
+    {x:660,y:420,r:24,label:'Ашу',mark:E.done.meet&&!E.done.safe,act:archSafe,my:398},
+    {x:590,y:160,r:26,label:'Тыңдау',mark:E.done.meet&&!E.done.people,act:archBaitursyn},
+    {x:470,y:416,r:24,label:'Реттеу',mark:E.done.meet&&!E.done.chrono,act:archChrono,my:392}]
+},
+{ id:'astana', name:'Қазіргі Қазақстан', place:'Астана, финал', period:'1991 жылдан бүгінге дейін', short:'Тәуелсіздік және «Жарықты қайтару».',
+  w:840,h:560, spawn:[420,532], portal:null, fx:['rgba(255,255,255,A)','rgba(150,230,255,A)'], bg:'#9fc6dc',
+  artName:'Тәуелсіздік жәдігерлерін',
+  tasks:[{id:'meet',t:'Гид Аярумен сөйлес'},{id:'symbols',t:'Мемлекеттік рәміздерді тану'},{id:'modern',t:'Тәуелсіздік аллеясындағы оқиғаларды ретте'},{id:'boss',t:'Көлбеңмен шешуші кездесу (Final Boss Test)',late:1},{id:'upload',t:'Жәдігерлерді Бұлттық мұрағатқа жүкте',late:1}],
+  arts:[{id:'tenge',x:130,y:450,n:'Алғашқы теңге (1993)',x2:'1993 жылы 15 қарашада ұлттық валюта — теңге айналымға енді. Бұл экономикалық тәуелсіздіктің белгісі.'},
+        {id:'konst',x:720,y:450,n:'Ата Заң (1995)',x2:'1995 жылы 30 тамызда референдумда қабылданған Конституция — мемлекеттің негізгі заңы.'},
+        {id:'expo',x:740,y:150,n:'«Нұр Әлем» шарының бөлшегі',x2:'EXPO-2017 көрмесі Астанада «Болашақ энергиясы» тақырыбымен өтті. «Нұр Әлем» — әлемдегі ең үлкен шар тәрізді ғимараттардың бірі.'}],
+  npcs:[{k:'ayaru',x:452,y:492},{k:'kolben',x:420,y:330,when:E=>E.done.meet&&E.done.symbols&&E.done.modern&&allArts(4)&&!E.done.boss}],
+  intro:['Соңғы дәуір — қазіргі Қазақстан, Астана. Мұнда барлық дәуірдің жарығы тоғысады.','Гид Аярумен танысып, рәміздер мен аллеяны зертте. Көлбең осында бір жерде. Барлық жәдігер жиналғанда ол өзі шығады.'],
+  block:(x,y)=>y<100,
+  build(W,c){
+    const w=W.w,h=W.h;
+    for(let y=96;y<h;y+=12)for(let x=0;x<w;x+=12){c.fillStyle=((x+y)/12)%2?'#d9d4c7':'#cfc9bb';c.fillRect(x,y,12,12)}
+    [[0,110,330,90],[510,110,330,90],[0,380,330,120],[510,380,330,120]].forEach(([x,y,ww,hh])=>{c.fillStyle='#5c9e4f';c.fillRect(x+12,y,ww-24,hh);});
+    [[0,110,330,90],[510,110,330,90],[0,380,330,120],[510,380,330,120]].forEach(([x,y,ww,hh])=>{for(let k=0;k<ww*hh/40;k++){const px=x+12+rnd()*(ww-24),py=y+rnd()*hh;c.fillStyle=['#6fb35f','#4f8a46','#e8d24a','#d84a5a','#6fb35f'][(rnd()*5)|0];c.fillRect(px|0,py|0,1,2)}});
+    c.fillStyle='#bfb8a6';c.fillRect(392,96,56,h);c.fillStyle='#e9e4d6';for(let y=100;y<h;y+=18)c.fillRect(418,y,4,8);
+    c.drawImage(sprBuildRow(w),0,0);
+    put(W,sprBaiterek,420,212,26,176,E_(420,206,16,7));
+    W.dyn.push({x:290,y:330,fountain:1},{x:550,y:330,fountain:1});W.obs.push(E_(290,328,24,9),E_(550,328,24,9));
+    [[340,212],[500,212]].forEach(p=>put(W,sprFlag,p[0],p[1],3,51,E_(p[0]+3,p[1]-1,2,2)));
+    put(W,sprStand('#2f7fb8'),200,262,18,28,E_(200,259,15,4));put(W,sprStand('#1f8f8a'),640,262,18,28,E_(640,259,15,4));
+    put(W,sprMonument,250,470,9,45,E_(250,468,6,3));
+    const tr=sprTree('#2f6a35','#3f8f45','#6ab35a');[[370,410],[370,460],[370,510],[470,410],[470,460],[470,510],[60,130],[150,180],[700,130],[780,180],[80,480],[780,500]].forEach(p=>put(W,tr,p[0],p[1],11,27,E_(p[0],p[1]-1,3,2)));
+    [[340,380],[500,380]].forEach(p=>put(W,sprBench,p[0],p[1],10,9,E_(p[0],p[1]-2,9,2)));
+    [[392,300],[448,300],[392,440],[448,440]].forEach(p=>put(W,sprLamp,p[0],p[1],4,27,E_(p[0],p[1]-1,2,2)));
+  },
+  spots:E=>{const L=[
+    {x:452,y:492,r:26,label:'Сөйлесу',mark:!E.done.meet,act:astAyaru},
+    {x:200,y:270,r:26,label:'Қарау',mark:E.done.meet&&!E.done.symbols,act:astSymbols,my:236},
+    {x:640,y:270,r:26,label:'Реттеу',mark:E.done.meet&&!E.done.modern,act:astModern,my:236}];
+    if(npcOn(ERAS[4].npcs[1]))L.push({x:420,y:330,r:28,label:'Шайқас',mark:true,act:astBoss});
+    L.push({x:420,y:222,r:30,label:E.done.boss?'Жүктеу':'Қарау',mark:E.done.boss&&!E.done.upload,act:astUpload});return L}
+}
+];
+
+/* ================= STATE ================= */
+const SAVE='iqazyna-save-v1';
+const S0=()=>({v:1,hero:'qaisar',era:0,unlocked:1,x:0,y:0,ev:{},notes:{},final:null,ended:false,sound:true,started:false});
+let S=S0();
+const ev=(i=S.era)=>{const id=ERAS[i].id;return S.ev[id]||(S.ev[id]={done:{},got:{},score:null,intro:false})};
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.v===1?d:null}catch(e){return null}}
+const allArts=i=>ERAS[i].arts.every(a=>ev(i).got[a.id]);
+const tasksDone=i=>ERAS[i].tasks.filter(t=>!t.late).every(t=>ev(i).done[t.id]);
+const npcOn=n=>!n.when||n.when(ev());
+const totalArts=()=>ERAS.reduce((s,e,i)=>s+e.arts.filter(a=>ev(i).got[a.id]).length,0);
+const ARTS_N=ERAS.reduce((s,e)=>s+e.arts.length,0);
+const hn=()=>P[S.hero].name, other=()=>S.hero==='qaisar'?'qazyna':'qaisar';
+
+/* ================= DIALOG ================= */
+const dlg=$('dlg'),dtext=$('dtext'),dch=$('dchoices'),dnext=$('dnext');
+let busy=false,adv=null,typer=null,full='',pick=null;
+function show(who,text){const w=WHO[who];$('dname').textContent=w.name;$('dport').src=w.img;dlg.hidden=false;full=text;clearInterval(typer);typer=null;
+  if(reduced){dtext.textContent=text;return}let i=0;dtext.textContent='';typer=setInterval(()=>{i+=2;dtext.textContent=full.slice(0,i);if(i>=full.length){clearInterval(typer);typer=null}},16)}
+function advance(){if(!adv)return;if(typer){clearInterval(typer);typer=null;dtext.textContent=full;return}const r=adv;adv=null;r()}
+const say=(who,text)=>new Promise(res=>{show(who,text);dch.hidden=true;dnext.hidden=false;adv=res});
+const choose=(who,text,opts)=>new Promise(res=>{show(who,text);dnext.hidden=true;dch.innerHTML='';
+  opts.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+t;b.onclick=e=>{e.stopPropagation();pick=null;res(i)};dch.appendChild(b)});
+  pick=i=>{if(i<opts.length){pick=null;res(i)}};dch.hidden=false});
+dlg.addEventListener('click',advance);
+async function run(fn){if(busy)return;busy=true;keys.clear();jv.x=jv.y=0;try{await fn()}catch(e){console.error(e)}finally{dlg.hidden=true;adv=null;pick=null;busy=false;refresh();save()}}
+let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3800)}
+async function askUntil(who,q,opts,wrong){for(;;){const o=shuffle(opts.map((t,i)=>({t,ok:i===0})));const i=await choose(who,q,o.map(v=>v.t));if(o[i].ok){sfx('ok');return}sfx('bad');await say(who,wrong)}}
+async function learn(k){if(S.notes[k])return;S.notes[k]=true;await say('note',NOTES[k].t+' — энциклопедияға жазылды. '+NOTES[k].x)}
+function complete(id,msg){const E=ev();if(E.done[id])return;E.done[id]=true;sfx('get');toast(msg||'Тапсырма орындалды');checkEra();save()}
+function checkEra(){const i=S.era;if(ERAS[i].portal&&tasksDone(i)&&allArts(i)&&ev(i).score==null)toast('Бәрі жиналды! Порталдағы сынаққа бар.')}
+async function gate(){if(ev().done.meet)return true;const n=ERAS[S.era].tasks[0].t;await say('note','Алдымен: '+n.charAt(0).toLowerCase()+n.slice(1)+'.');return false}
+
+/* ================= PUZZLES ================= */
+const pz=$('pz'),pzs=$('pzs');
+function openPz(html,wide){dlg.hidden=true;pzs.className='sheet parch'+(wide?' wide':'');pzs.innerHTML=html;pz.hidden=false;pzs.scrollTop=0;return pzs}
+function closePz(){pz.hidden=true;pzs.innerHTML=''}
+function shakeEl(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+const foot=(st='')=>`<div class="foot"><span class="st" id="pzst">${st}</span><button class="ghost" id="pzx" type="button">Кейін</button></div>`;
+function finishPz(sh,res,msg){sfx('ok');sh.querySelector('#pzst').textContent=msg;const b=sh.querySelector('#pzx');b.className='cta';b.textContent='Жалғастыру';b.onclick=()=>{closePz();res(true)};b.focus()}
+function bindClose(sh,res){sh.querySelector('#pzx').onclick=()=>{closePz();res(false)}}
+
+function pzMatch(o){return new Promise(res=>{
+  const R=shuffle(o.pairs.map((p,i)=>({t:p[1],i})));
+  const sh=openPz(`<div class="eyebrow">${esc(o.eyebrow||'Сәйкестендіру')}</div><h2>${esc(o.title)}</h2><p>${esc(o.intro)}</p>
+    <div class="mgrid"><div class="mcol"><div class="mh">${esc(o.lh)}</div>${o.pairs.map((p,i)=>`<button type="button" class="mb" data-s="l" data-i="${i}">${esc(p[0])}</button>`).join('')}</div>
+    <div class="mcol"><div class="mh">${esc(o.rh)}</div>${R.map(x=>`<button type="button" class="mb" data-s="r" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div></div>${foot('Сол жақтан біреуін, сосын оң жақтан жұбын таңда.')}`,true);
+  let sel=null,left=o.pairs.length,miss=0;bindClose(sh,res);
+  sh.querySelectorAll('.mb').forEach(b=>b.onclick=()=>{if(b.disabled)return;
+    if(b.dataset.s==='l'){sh.querySelectorAll('.mb[data-s=l]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b;return}
+    if(!sel){shakeEl(b);sh.querySelector('#pzst').textContent='Алдымен сол жақ бағаннан таңда.';return}
+    if(sel.dataset.i===b.dataset.i){sel.classList.remove('sel');sel.classList.add('ok');b.classList.add('ok');sel.disabled=b.disabled=true;sel=null;sfx('ok');
+      if(--left===0)finishPz(sh,res,miss?`Дұрыс! Қате саны: ${miss}`:'Мінсіз! Бірде-бір қате жоқ.')}
+    else{miss++;sfx('bad');b.classList.add('bad');shakeEl(b);setTimeout(()=>b.classList.remove('bad'),400);sh.querySelector('#pzst').textContent='Сәйкес келмейді. Тағы ойлан.'}});
+})}
+
+function pzOrder(o){return new Promise(res=>{
+  const items=o.items.map((it,i)=>({...it,i}));const pool=shuffle(items);let next=0,miss=0;
+  const sh=openPz(`<div class="eyebrow">Хронология</div><h2>${esc(o.title)}</h2><p>${esc(o.intro)}</p><ol class="slots" id="slots">${items.map(()=>'<li></li>').join('')}</ol>
+    <div class="mh" style="margin-bottom:6px">Оқиғалар</div><div class="pool" id="pool">${pool.map(x=>`<button type="button" class="mb" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div>${foot('Ең ерте болған оқиғадан баста.')}`,true);
+  bindClose(sh,res);const slots=sh.querySelectorAll('#slots li');
+  sh.querySelectorAll('#pool .mb').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+    if(i===next){const it=items[i];slots[next].innerHTML=`<span>${esc(it.t)}</span><span class="yr">${esc(it.y)}</span>`;slots[next].classList.add('ok');b.remove();next++;sfx('ok');
+      if(next===items.length)finishPz(sh,res,miss?`Хронология қалпына келді. Қате саны: ${miss}`:'Хронология мінсіз реттелді!')}
+    else{miss++;sfx('bad');shakeEl(b);sh.querySelector('#pzst').textContent=i<next?'':'Бұдан ертерек болған оқиға бар.'}});
+})}
+
+function pzMap(){return new Promise(res=>{
+  const tribes=[['Тиграхауда','шошақ бөрікті сақтар'],['Хаомаварга','хаома дайындайтын сақтар'],['Парадарайя','теңіздің арғы жағындағы сақтар']];
+  const pins=[[262,112,'A'],[188,168,'B'],[96,92,'C']];
+  const svg=`<svg viewBox="0 0 320 210" role="img" aria-label="Ежелгі Қазақстан картасы">
+    <rect width="320" height="210" fill="#efe2c0"/>
+    <path d="M40 40 Q120 18 210 30 Q290 34 306 70 Q312 120 290 150 Q250 176 200 186 Q120 196 70 170 Q36 140 30 100 Z" fill="#e2cf9c" stroke="#a08440" stroke-width="1.5"/>
+    <path d="M10 60 Q26 80 22 120 Q18 160 30 196 L0 196 L0 60 Z" fill="#9cc3cf" stroke="#6f97a5"/>
+    <ellipse cx="96" cy="112" rx="15" ry="20" fill="#9cc3cf" stroke="#6f97a5"/>
+    <path d="M196 70 Q220 64 246 74 Q240 80 220 78 Q206 80 196 76 Z" fill="#9cc3cf" stroke="#6f97a5"/>
+    <path d="M110 120 Q150 140 180 150 Q210 160 238 150" fill="none" stroke="#5f8fa5" stroke-width="2"/>
+    <g fill="#8a7458">${[[236,140],[252,132],[270,128],[286,136],[206,184],[222,180],[190,190]].map(([x,y])=>`<path d="M${x-9} ${y+8} L${x} ${y-8} L${x+9} ${y+8} Z"/>`).join('')}</g>
+    <g fill="#5a4a2a" font-family="Montserrat,sans-serif" font-size="8" font-weight="600">
+      <text x="4" y="54">Каспий</text><text x="76" y="140">Арал</text><text x="200" y="62">Балқаш</text><text x="140" y="132">Сырдария</text><text x="252" y="158">Тянь-Шань</text><text x="214" y="204">Памир</text><text x="246" y="104">Жетісу</text></g>
+    ${pins.map((p,i)=>`<g class="pin" data-i="${i}" tabindex="0" role="button" aria-label="Нүкте ${p[2]}"><circle class="o" cx="${p[0]}" cy="${p[1]}" r="10"/><text x="${p[0]-3.5}" y="${p[1]+4}">${p[2]}</text></g>`).join('')}</svg>`;
+  const sh=openPz(`<div class="eyebrow">Картамен жұмыс</div><h2>Сақ тайпаларының мекені</h2><p>Тайпаны таңдап, оның мекенін картадан белгіле. Тиграхауда — Жетісу мен Тянь-Шань, Хаомаварга — Сырдарияның орта ағысы мен Памир, Парадарайя — Арал маңы.</p>
+    <div class="mapwrap">${svg}</div><div class="mcol" style="margin-top:10px">${tribes.map((t,i)=>`<button type="button" class="mb" data-i="${i}"><b>${t[0]}</b> — ${t[1]}</button>`).join('')}</div>${foot('Алдымен тайпаны таңда.')}`);
+  bindClose(sh,res);let sel=null,left=3,miss=0;
+  sh.querySelectorAll('.mb').forEach(b=>b.onclick=()=>{if(b.disabled)return;sh.querySelectorAll('.mb').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b});
+  sh.querySelectorAll('.pin').forEach(g=>{const f=()=>{if(g.classList.contains('ok'))return;if(!sel){sh.querySelector('#pzst').textContent='Алдымен тайпаны таңда.';return}
+    if(sel.dataset.i===g.dataset.i){g.classList.add('ok');sel.classList.remove('sel');sel.classList.add('ok');sel.disabled=true;sel=null;sfx('ok');if(--left===0)finishPz(sh,res,miss?`Карта толды. Қате: ${miss}`:'Карта мінсіз толтырылды!')}
+    else{miss++;sfx('bad');shakeEl(sel);sh.querySelector('#pzst').textContent='Бұл басқа тайпаның мекені.'}};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+})}
+
+function drawBattle(c){
+  const g=c.createLinearGradient(0,0,0,80);g.addColorStop(0,'#f2a65a');g.addColorStop(.6,'#e6c27a');g.addColorStop(1,'#8a9a5a');c.fillStyle=g;c.fillRect(0,0,80,80);
+  c.fillStyle='#fff0c0';c.beginPath();c.arc(62,16,6,0,7);c.fill();
+  c.fillStyle='#7a5a6a';c.beginPath();c.moveTo(0,40);c.lineTo(14,26);c.lineTo(26,36);c.lineTo(40,22);c.lineTo(56,38);c.lineTo(70,28);c.lineTo(80,36);c.lineTo(80,46);c.lineTo(0,46);c.fill();
+  c.fillStyle='#6b7a3a';c.fillRect(0,46,80,34);c.fillStyle='#5a6a32';for(let i=0;i<40;i++)c.fillRect((i*37)%80,48+(i*13)%30,2,1);
+  const pers={skin:'#d9ab84',hair:'#2a1a10',coat:'#8a6a3a',belt:'#d9b45a',boots:'#3a2a1a',hat:'helmet'};
+  for(let i=0;i<5;i++){person(c,6+i*6,62+(i%2)*6,pers,0,'right');c.fillStyle='#c3cad3';c.fillRect(8+i*6,40+(i%2)*6,1,14)}
+  c.fillStyle='#b8433a';c.fillRect(4,36,1,24);c.fillStyle='#e2c16a';c.fillRect(5,36,7,5);
+  const ms={skin:'#d4a47e',hair:'#1a1216',coat:'#1f8f8a',belt:'#d9b45a',boots:'#2a2230',hat:'kulah'};
+  for(let i=0;i<4;i++){c.drawImage(sprHorse('#6b4630','#2a1c14'),52+i*7-(i%2)*4,58+(i%2)*8);person(c,63+i*7-(i%2)*4,63+(i%2)*8,ms,0,'left',true)}
+  c.drawImage(sprHorse('#e9e2d0','#8a8478'),42,46);person(c,52,51,P.tomiris,0,'left',true);
+  c.fillStyle='#1f8f8a';c.fillRect(74,30,1,26);c.fillStyle='#d9b45a';c.fillRect(68,30,6,5);
+}
+function pzTiles(){return new Promise(res=>{
+  const pic=mk(80,80,drawBattle);const big=mk(240,240,c=>{c.imageSmoothingEnabled=false;c.drawImage(pic,0,0,240,240)});const url=big.toDataURL();
+  let order;do{order=shuffle([0,1,2,3,4,5,6,7,8])}while(order.every((v,i)=>v===i));
+  const sh=openPz(`<div class="eyebrow">Бейнені құрастыру</div><h2>Тұмар мен Кир шайқасы</h2><p>Тасқа салынған сурет шашылып қалған. Екі бөлікті кезекпен басып, орындарын ауыстыр. Суретті толық құрастыр.</p><div class="tiles" id="tg"></div>${foot('Бөлікті таңда.')}`);
+  bindClose(sh,res);const tg=sh.querySelector('#tg');let sel=-1,moves=0;
+  const draw=()=>{tg.innerHTML=order.map((v,i)=>`<button type="button" class="tile${sel===i?' sel':''}" data-i="${i}" aria-label="Бөлік ${i+1}" style="background-image:url(${url});background-position:${(v%3)*50}% ${Math.floor(v/3)*50}%"></button>`).join('');
+    tg.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(sel<0){sel=i;draw();return}if(sel!==i){[order[sel],order[i]]=[order[i],order[sel]];moves++}sel=-1;draw();
+      if(order.every((v,k)=>v===k)){tg.querySelectorAll('.tile').forEach(x=>x.disabled=true);finishPz(sh,res,`Сурет құрастырылды! Жүріс саны: ${moves}`)}})};draw();
+})}
+
+function pzRotate(){return new Promise(res=>{
+  let ang=[2,3,4,5,6][Math.random()*5|0];
+  const sh=openPz(`<div class="eyebrow">Орналасу жүйесі</div><h2>Мұртты қорған</h2><p>Қорған үстінен көрініп тұр. Тас жалдар («мұрттар») күн шығатын жаққа қарай созылуы керек. Қорғанды дұрыс бағытқа бұр.</p>
+    <div class="rot"><canvas id="rc" width="220" height="220" aria-label="Қорғанның жоғарыдан көрінісі"></canvas><div class="rotb"><button class="ghost" id="rl" type="button">⟲ Солға бұру</button><button class="ghost" id="rr" type="button">Оңға бұру ⟳</button><button class="cta" id="rk" type="button">Тексеру</button></div></div>${foot('С — солтүстік, Ш — шығыс, О — оңтүстік, Б — батыс.')}`);
+  bindClose(sh,res);const cv=sh.querySelector('#rc'),c=cv.getContext('2d');
+  const draw=()=>{c.clearRect(0,0,220,220);c.fillStyle='#cfd9b8';c.fillRect(0,0,220,220);
+    c.fillStyle='#172536';c.font='700 16px Montserrat,sans-serif';c.textAlign='center';c.fillText('С',110,22);c.fillText('О',110,210);c.fillText('Ш',204,116);c.fillText('Б',16,116);
+    c.save();c.translate(110,110);c.rotate(ang*Math.PI/4);
+    c.fillStyle='#5f7a52';c.beginPath();c.arc(0,0,30,0,7);c.fill();c.fillStyle='#7a9a68';c.beginPath();c.arc(-6,-6,18,0,7);c.fill();
+    c.fillStyle='#6f747c';for(let i=0;i<12;i++){const t=i/11;c.fillRect(30+t*60,-10-t*t*24,5,4);c.fillRect(30+t*60,6+t*t*24,5,4)}c.restore()};
+  draw();
+  sh.querySelector('#rl').onclick=()=>{ang=(ang+7)%8;draw()};sh.querySelector('#rr').onclick=()=>{ang=(ang+1)%8;draw()};
+  sh.querySelector('#rk').onclick=()=>{if(ang===0){sh.querySelector('#rk').disabled=true;sh.querySelector('#rl').disabled=true;sh.querySelector('#rr').disabled=true;finishPz(sh,res,'Дұрыс! Мұрттар шығысқа, күн шығатын жаққа қарайды.')}
+    else{sfx('bad');shakeEl(cv);sh.querySelector('#pzst').textContent='Әлі емес. Күн қай жақтан шығады?'}};
+})}
+
+function pzRunes(){return new Promise(res=>{
+  const words=[{r:['𐱅','𐰇','𐰼','𐰜'],s:['т','ү','р','к'],m:'«ТҮРК» — түрік халқының өз атауы.'},{r:['𐱅','𐰭','𐰼','𐰃'],s:['т','ң','р','і'],m:'«ТӘҢІРІ» — Көк Тәңірі, көне түркілердің жоғарғы құдайы. Дауысты «ә» жазылмаған.'}];
+  const legend=[['𐱅','т'],['𐰇','ү'],['𐰼','р'],['𐰜','к'],['𐰭','ң'],['𐰃','і'],['𐰀','а'],['𐰉','б'],['𐰴','қ'],['𐰢','м']];
+  let wi=0,cur=0,miss=0;
+  const sh=openPz(`<div class="eyebrow">Руна жазуы</div><h2>Күлтегін тасындағы жазу</h2><p>Орхон жазуы <b>оңнан солға</b> қарай оқылады. Томсен кестесіне қарап, әр таңбаның дыбысын тап. Ең оң жақтағы таңбадан баста.</p>
+    <div id="rw"></div><div class="mh">Томсен кестесі</div><div class="legend">${legend.map(([r,s])=>`<div><i>${r}</i><b>${s}</b></div>`).join('')}</div><div class="keys" id="rk"></div>${foot('')}`,true);
+  bindClose(sh,res);
+  const keysEl=sh.querySelector('#rk');keysEl.innerHTML=shuffle(legend.map(l=>l[1])).map(s=>`<button type="button" data-s="${s}">${s}</button>`).join('');
+  const draw=()=>{const w=words[wi];sh.querySelector('#rw').innerHTML=`<div class="mh">Жазу ${wi+1} / ${words.length}</div><div class="runes">${w.r.map((g,i)=>`<div class="rcell"><div class="rglyph">${g}</div><div class="rslot${i<cur?' ok':i===cur?' cur':''}">${i<cur?w.s[i]:''}</div></div>`).join('')}</div>`};draw();
+  keysEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{const w=words[wi];if(cur>=w.r.length)return;
+    if(b.dataset.s===w.s[cur]){cur++;sfx('ok');draw();
+      if(cur===w.r.length){sh.querySelector('#pzst').textContent=w.m;
+        if(wi<words.length-1){const nb=document.createElement('button');nb.type='button';nb.className='cta';nb.textContent='Келесі жазу';nb.style.marginTop='8px';sh.querySelector('#rw').appendChild(nb);nb.onclick=()=>{wi++;cur=0;sh.querySelector('#pzst').textContent='';draw()}}
+        else finishPz(sh,res,w.m+(miss?` Қате саны: ${miss}.`:''))}}
+    else{miss++;sfx('bad');shakeEl(b);sh.querySelector('#pzst').textContent='Бұл таңба басқаша оқылады. Кестеге қара.'}});
+})}
+
+function pzCode(o){return new Promise(res=>{
+  const d=[0,0,0,0];
+  const sh=openPz(`<div class="eyebrow">Ескі сейф</div><h2>${esc(o.title)}</h2><p>${esc(o.clue)}</p><div class="lock">${d.map((_,i)=>`<div class="dig"><button type="button" data-i="${i}" data-d="1" aria-label="Көбейту">▲</button><b id="d${i}">0</b><button type="button" data-i="${i}" data-d="-1" aria-label="Азайту">▼</button></div>`).join('')}</div>
+    <div style="text-align:center"><button class="cta" id="ck" type="button">Ашу</button></div>${foot('')}`);
+  bindClose(sh,res);
+  sh.querySelectorAll('.dig button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;d[i]=(d[i]+ +b.dataset.d+10)%10;sh.querySelector('#d'+i).textContent=d[i]});
+  sh.querySelector('#ck').onclick=()=>{if(d.join('')===o.code){sh.querySelector('#ck').disabled=true;finishPz(sh,res,'Сейф ашылды!')}else{sfx('bad');shakeEl(sh.querySelector('.lock'));sh.querySelector('#pzst').textContent='Код қате. Естеліктегі жылды есіңе түсір.'}};
+})}
+
+function quizBattle(o){return new Promise(res=>{
+  const qs=o.qs,n=qs.length,allowed=n-o.need,lives0=allowed+1;let i=0,ok=0,lives=lives0;
+  const sh=openPz(`<div class="battle"><div class="eyebrow">${esc(o.eyebrow)}</div><div class="bhead"><img class="bport" src="${WHO[o.foe].img}" alt=""><div class="bmeta"><b>${esc(P[o.foe].name)}</b><div class="hp"><i id="hp" style="width:100%"></i></div><div class="hearts" id="hearts"></div></div></div>
+    <div class="bq" id="bq"></div><div class="bopts" id="bo"></div><div class="bfb" id="bf" hidden></div></div>`,true);
+  const hearts=()=>{sh.querySelector('#hearts').innerHTML='♥'.repeat(lives)+'<s>'+'♥'.repeat(lives0-lives)+'</s>'};
+  const end=()=>{const pct=Math.round(ok/n*100),pass=pct>=70&&lives>0;
+    sh.querySelector('#bq').innerHTML=`<small>НӘТИЖЕ</small><div class="big">${pct}%</div>`;sh.querySelector('#bo').innerHTML='';
+    const bf=sh.querySelector('#bf');bf.hidden=false;bf.className='bfb '+(pass?'ok':'no');bf.innerHTML=`${ok} / ${n} дұрыс жауап. Өту шегі — 70%. ${pass?'Сынақтан өттің!':'Бұл жолы жетпеді. Сандықтағы энциклопедияны оқып, қайта кел.'}<div style="margin-top:10px"><button class="cta" id="bx" type="button">Жалғастыру</button></div>`;
+    sh.querySelector('#bx').onclick=()=>{closePz();res({pct,pass})};sfx(pass?'get':'bad')};
+  const step=()=>{if(i>=n||lives<=0){end();return}const q=qs[i],opts=shuffle(q.o.map((t,k)=>({t,ok:k===0})));hearts();
+    sh.querySelector('#bq').innerHTML=`<small>СҰРАҚ ${i+1} / ${n}</small>${esc(q.q)}`;sh.querySelector('#bf').hidden=true;
+    const bo=sh.querySelector('#bo');bo.innerHTML=opts.map((x,k)=>`<button type="button" class="mb" data-k="${k}">${k+1}. ${esc(x.t)}</button>`).join('');
+    bo.querySelectorAll('.mb').forEach(b=>b.onclick=()=>{const x=opts[+b.dataset.k];bo.querySelectorAll('.mb').forEach(z=>z.disabled=true);
+      if(x.ok){ok++;b.classList.add('ok');sfx('ok')}else{lives--;b.classList.add('bad');shakeEl(b);sfx('bad');bo.querySelectorAll('.mb').forEach((z,k)=>{if(opts[k].ok)z.classList.add('ok')})}
+      sh.querySelector('#hp').style.width=Math.max(0,100-ok/Math.max(1,o.need)*100)+'%';hearts();
+      const bf=sh.querySelector('#bf');bf.hidden=false;bf.className='bfb '+(x.ok?'ok':'no');bf.innerHTML=`<b>${x.ok?'Дұрыс!':'Қате.'}</b> ${esc(q.e)}<div style="margin-top:8px"><button class="cta" id="bn" type="button">Келесі</button></div>`;
+      const bn=sh.querySelector('#bn');bn.onclick=()=>{i++;step()};bn.focus()})};
+  step();
+})}
+
+/* ================= ERA ACTIONS ================= */
+// Saka
+const sakaTomiris=()=>run(async()=>{const E=ev();
+  if(!E.done.meet){await say('tomiris','Мен — Тұмар, массагеттердің патшайымы. Гректер мені Томирис деп атайды.');
+    await say('tomiris','Көлбеңнің көлеңкесі даламызды аралап, «аң стиліндегі» үш алтын бұйымды шашып кетті. Оларсыз біздің жадымыз өшеді.');
+    await say('tomiris',`Үшеуін де тап, ${hn()}. Тас жазбадан тайпаларымыздың мекенін біл, Алтын адаммен сөйлес, таңбалы тастағы суретті құрастыр, мұртты қорғанды зертте.`);
+    complete('meet','Тапсырмалар ашылды');return}
+  if(E.done.war&&!S.notes.tom){await say('tomiris','Сен таңбалы тастағы суретті құрастырдың. Сол шайқасты айтып берейін.');}
+  if(!S.notes.tom){await say('tomiris','Б.з.б. 530 жылы парсы патшасы II Кир жерімізге басып кірді. Ұлым Спаргапис тұтқынға түсіп, қаза тапты.');await say('tomiris','Шешуші шайқаста массагеттер Кирдің әскерін талқандады. Мұны ұмытпа.');await learn('tom');return}
+  await say('tomiris',tasksDone(0)&&allArts(0)?'Бәрін жинадың. Шығыстағы порталға бар. Көлбеңнің көлеңкесі сені сынайды.':'Әлі бәрі жиналған жоқ. Қорғандардың арасын жақсылап қара.')});
+const sakaAltyn=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.alt){await say('altyn','Үш әлемді есіңде сақта: жер асты, жер беті және аспан.');return}
+  await say('altyn','Мені осы Есік қорғанынан 1969–1970 жылдары археолог Кемел Ақышев тапты. Киімімде төрт мыңға жуық алтын әшекей бар.');
+  await say('altyn','Шошақ бас киіміме қара. Ондағы бейнелер үш қабат болып орналасқан. Әр қабат бір әлемді білдіреді.');
+  if(await pzMatch({title:'«Үш әлем» символы',intro:'Бас киімдегі қабатты ол бейнелейтін әлеммен сәйкестендір.',lh:'Бас киімдегі қабат',rh:'Әлем',pairs:[['Ең ұшындағы арқар мен құс','Аспан, жоғарғы әлем'],['Ортадағы қанатты тұлпарлар мен аңдар','Жер беті, орта әлем'],['Төмендегі таулар мен жылан тәрізді өрнек','Жер асты, төменгі әлем']]})){
+    complete('alt');await learn('alt')}});
+const sakaStele=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.map){await say('note',NOTES.sakmap.x);return}
+  await say('note','Тас жазба. Парсы деректері сақтарды үш топқа бөлген. Олардың мекенін картадан белгіле.');
+  if(await pzMap()){complete('map');await learn('sakmap')}});
+const sakaWar=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.war){await say('note','Тасқа салынған сурет: Тұмар ханымның әскері Кирдің қолын жеңіп жатыр.');return}
+  await say('note','Таңбалы тас. Бетіндегі сурет бөлшектеніп кеткен. Оны қайта құрастыр.');
+  if(await pzTiles()){complete('war');await say('note','Суретте Тұмар ханым ақ тұлпармен әскерін бастап келеді. Бұл шайқас туралы ханымның өзінен сұра.')}});
+const sakaMurt=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.murt){await say('note',NOTES.murt.x);return}
+  await say('note','Мұртты қорған. Оның тас жалдары бір бағытқа қарап тұруы керек. Орналасу жүйесін шеш.');
+  if(await pzRotate()){complete('murt');await learn('murt')}});
+// Turkic
+const turkBilge=()=>run(async()=>{const E=ev();
+  if(!E.done.meet){await say('bilge','Мен — Білге қаған. Түрік елінің қағанымын. Тәңірдей, тәңірден болған түрік Білге қаған — тасқа осылай жаздырдым.');
+    await say('bilge','Інім Күлтегін жауынгер еді. Ол қайтқанда оған тас қойдырдым. Сол тастағы сөзді Көлбеңнің көлеңкесі өшірмек.');
+    await askUntil('bilge','Айтшы, Күлтегін маған кім болып келеді?',['Інім, атақты қолбасшы','Әкем, бірінші қаған','Ұлым, мұрагер'],'Жоқ. Тастағы сөзді тағы бір оқы: «інім Күлтегін...»');
+    complete('meet','Тапсырмалар ашылды');await learn('bilge');
+    await say('bilge','Тастағы руна жазуын оқы, балбалдарды тексер. Түркістанда Ясауи шәкірті күтіп тұр. Жәдігерлерімізді де жина.');return}
+  await say('bilge',tasksDone(1)&&allArts(1)?'Сен түрік жадын қайтардың. Порталға бар.':'Сөз — тасқа, тас мәңгілікке. Жұмысыңды жалғастыр.')});
+const turkRunes=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.runes){await say('note','Тасқа «Түрк» және «Тәңірі» сөздері қашалған. '+NOTES.orkhon.x);return}
+  await say('note','Күлтегін ескерткіші. Мәрмәр тастың бетінде ұзын қатарлы руна жазуы бар. Көп бөлігін шаң басқан, бірақ екі сөз анық көрінеді.');
+  if(await pzRunes()){complete('runes');await learn('orkhon')}});
+const turkBalbal=(id,i)=>run(async()=>{if(!await gate())return;const E=ev();
+  const t=['Бірінші балбал. Қолында тостаған ұстаған адам бейнесі. Тастың беті шығысқа қарайды.','Екінші балбал. Ол да шығысқа қарап тұр. Ескерткіштен бастап тастар бір қатарға тізілген.','Үшінші балбал. Тізбек әрі қарай жалғасады. Көне түсінік бойынша әр тас батыр жеңген жауды бейнелейді.'];
+  await say('note',t[i]);if(!E.done[id]){E.done[id]=true;sfx('ok')}
+  if(E.done.b1&&E.done.b2&&E.done.b3&&!E.done.balbal){complete('balbal');await learn('balbal')}else if(!E.done.balbal)toast(`Балбал: ${['b1','b2','b3'].filter(k=>E.done[k]).length}/3`)});
+const turkYasawi=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.chrono){await say('yasawi','Хикмет айтады: білім — жарық. Жолың ашық болсын.');return}
+  await say('yasawi','Қош келдің Түркістанға! Бұл — Ұлы даланың рухани орталығы. Ұстазым Қожа Ахмет Ясауи хикметтерін осында айтқан.');
+  await say('yasawi','Көлбеңнің көлеңкесі шежіре парақтарын араластырып кетті. Оқиғаларды болған ретімен қой.');
+  if(await pzOrder({title:'Түрік дәуірінің шежіресі',intro:'Оқиғаларды ең ертесінен бастап ретімен таңда.',items:[{t:'Бумын қаған Түрік қағанатын құрды',y:'552'},{t:'Қағанат Шығыс және Батыс болып бөлінді',y:'603'},{t:'Екінші Шығыс түрік қағанаты құрылды',y:'682'},{t:'Күлтегін ескерткіші орнатылды',y:'732'},{t:'Түркістанда Ясауи кесенесі салына бастады',y:'XIV ғ.'},{t:'Вильгельм Томсен руна жазуын оқыды',y:'1893'}]})){
+    complete('chrono');await learn('yasawi')}});
+// Kazakh Khanate
+const khanKerey=()=>run(async()=>{const E=ev();
+  if(!E.done.meet){await say('kerey','Сәлем, жас жолаушы! Мен — Керей, қасымдағы — Жәнібек.');
+    await say('janibek','Біз Әбілқайыр хандығынан елімізді бастап шығып, Шу бойына, Қозыбасыға қоныстандық. Осылай жаңа мемлекет құрылды.');
+    await askUntil('kerey','Ал айтшы, Қазақ хандығы қай жылы құрылды?',['1465 жылы','1240 жылы','1731 жылы'],'Жоқ, тағы ойлан. Бұл XV ғасырдың ортасында болған.');
+    complete('meet','Тапсырмалар ашылды');await learn('khanate');
+    await say('kerey','Енді Тәуке ханның ордасына бар. Әбілқайыр хан мен Қабанбай батыр да көмегіңді күтеді.');return}
+  await say('kerey',tasksDone(2)&&allArts(2)?'Сен еліміздің шежіресін сақтадың. Порталға бар.':'Ел бірлігі — ең үлкен күш. Жолың болсын!')});
+const khanTauke=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.jargy){await say('tauke','«Жеті жарғы» — ел бірлігінің тірегі. Оны ұмытпа.');return}
+  await say('tauke','Мен — Тәуке ханмын. Қасымда — Төле би, Қазыбек би және Әйтеке би. Біз бірге «Жеті жарғыны» жаздық.');
+  await say('kazybek','Ордаға бүгін бірнеше дау келді. Әр дауды «Жеті жарғының» тиісті бөлімі бойынша шеш.');
+  if(await pzMatch({title:'«Жеті жарғы»: дауды шеш',intro:'Әр дауды заңның бөлімімен сәйкестендір.',lh:'Орда алдындағы дау',rh:'«Жеті жарғы» бөлімі',pairs:[['Екі ауыл жайылым үшін таласты','Жер дауы'],['Құдалық пен қалың мал туралы келісім бұзылды','Отбасы және неке заңы'],['Жауға қарсы жасақ жинау керек','Әскери міндет'],['Кісі өлімі үшін айып төлеу','Құн дауы'],['Күйеуі қайтыс болған әйелдің тағдыры','Жесір дауы']]})){
+    complete('jargy');await learn('jargy');await say('tole','Әділ шештің. Тура биде туған жоқ.')}});
+const khanAbylkhair=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.strategy){await say('abylkhair','Бұланты мен Аңырақай — бірліктің жеңісі.');return}
+  await say('abylkhair','Мен — Әбілқайыр хан. 1723 жылы жоңғарлар күтпеген жерден шапты. Ел «Ақтабан шұбырынды» күйін кешті. Маған ақылың керек.');
+  const steps=[
+    {q:'Ел ыдырап кетті. Алдымен не істейміз?',o:['Үш жүздің басын қосып, ортақ қол жинау','Әр ру өз бетінше қорғансын','Жауға алым төлеп, бітім сұрау'],ok:'Дұрыс! 1726 жылы Ордабасыда үш жүздің өкілдері жиналып, бірігуге бел буды. Мені бас қолбасшы етіп сайлады.',bad:'Олай болса ел әлсірей береді. Біздің күшіміз — бірлікте.'},
+    {q:'Біріккен қол алғашқы ірі шайқасты қай жерде бергені жөн?',o:['Бұланты өзенінің бойында, жау асып келетін жерде','Ашық құмды шөлде','Қаланың қамалының ішінде'],ok:'Дұрыс! 1728 жылы Бұланты бойындағы шайқаста жау талқандалды. Ол жер «Қалмаққырылған» деп аталып кетті.',bad:'Ол жерде атты әскеріміздің күші ашылмайды. Тағы ойлан.'},
+    {q:'Жеңістен кейін жауды қайда ығыстырамыз?',o:['Іле алқабына қарай, Аңырақай тауларына','Каспий жағалауына','Ертіс бойына'],ok:'Дұрыс! 1729 жылы Аңырақай шайқасында жоңғарлар жеңілді. Қабанбай батыр сол шайқасқа куә болуға шақырады.',bad:'Жау шығыстан, Іле жақтан келді. Сол жаққа қарай ығыстыру керек.'}];
+  for(const s of steps){for(;;){const o=shuffle(s.o.map((t,i)=>({t,ok:i===0})));const i=await choose('abylkhair',s.q,o.map(v=>v.t));if(o[i].ok){sfx('ok');await say('abylkhair',s.ok);break}sfx('bad');await say('abylkhair',s.bad)}}
+  complete('strategy','Стратегиялық миссиялар орындалды');await learn('ordabasy')});
+const khanKabanbai=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.battle){await say('kabanbai','Батыр туса — ел ырысы. Аман бол!');return}
+  await say('kabanbai','Мен — Қабанбай батырмын. Төбеден қара: алыстағы түтін — жау қосы. Шайқас басталмай тұрып, оқиғаның шежіресін бір ретке келтір.');
+  if(await pzOrder({title:'Жоңғар шапқыншылығының шежіресі',intro:'Шайқасқа дейінгі және шайқас кезіндегі оқиғаларды ретімен қой.',items:[{t:'Ақтабан шұбырынды, Алқакөл сұлама',y:'1723'},{t:'Ордабасы жиыны',y:'1726'},{t:'Бұланты шайқасы (Қалмаққырылған)',y:'1728'},{t:'Аңырақай шайқасы',y:'1729'}]})){
+    await say('kabanbai','Аңырақай даласында екі қол кездесті. Бөгенбай, Наурызбай, Абылай сияқты батырлар жекпе-жекке шықты. Жау шегінді!');
+    complete('battle','Шайқасқа куә болдың');await learn('anyrakay')}});
+// Archive
+const archKeeper=()=>run(async()=>{const E=ev();
+  if(!E.done.meet){await say('archivist','Ой, қорқытып жібердің! Мен — Сәуле апай, осы архивтің мұрағатшысымын.');
+    await say('archivist','Түнде мұнда көлеңкелер жүреді. Олар құжаттарды өшіріп жатыр. Сөрелердің арасында жылтырап тұрған парақтарды тап.');
+    await say('archivist','Сонау бұрыштағы сейфте ең маңызды құжат жатыр, бірақ кодын ұмытып қалдым. Өткеннің дауыстарын тыңда. Олар саған көмектеседі.');
+    complete('meet','Тапсырмалар ашылды');return}
+  await say('archivist',tasksDone(3)&&allArts(3)?'Құжаттардың бәрі аман! Есік ашылды, сынақтан өт, балам.':'Карточкалар картотекада, сейф бұрышта. Құжаттарды мұқият ізде.')});
+const archBokeikhan=()=>run(async()=>{if(!await gate())return;const E=ev();
+  await say('bokeikhan','Мен — Әлихан Бөкейхан, дәлірек айтсам, менің естелігім. Бізді ұмыттырмақ болды, бірақ қағаз жанбайды.');
+  await say('bokeikhan','Орынборда, жалпықазақ съезінде Алаш автономиясын жарияладық. Алаш Орда үкіметі құрылып, мені төраға етіп сайлады. Сол желтоқсанды ұмытпа.');
+  await say('bokeikhan','Сейфтің коды — сол үкімет құрылған жыл.');
+  if(!E.done.clue){complete('clue','Естелік тыңдалды');await learn('alash')}});
+const archSafe=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.safe){await say('note','Сейф бос. Ішіндегі құжат енді Сандықта сақтаулы.');return}
+  if(!E.done.clue){await say('note','Ескі сейф. Төрт таңбалы код керек. Код туралы бір нәрсе білетін адам архивте болуы керек.')}
+  if(await pzCode({title:'Алаш сейфі',clue:'Тұтқасына тырнақпен жазылған: «Үкіметіміз құрылған жыл». Төрт цифрды тер.',code:'1917'})){
+    E.done.safe=true;E.got.alashdoc=true;sfx('get');const a=ERAS[3].arts[0];await say('art',a.n+'. '+a.x2);toast('Сейф ашылды');checkEra()}});
+const archBaitursyn=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.people){await say('baitursyn','«Тіл — құрал». Ана тіліңді құрметте.');return}
+  await say('baitursyn','Мен — Ахмет Байтұрсынұлы. Біз қазақтың тілі мен ғылымына, саясатына жол салдық. Көлбең есімдерімізді шатастырып кетті.');
+  if(await pzMatch({title:'Алаш зиялылары',intro:'Әр тұлғаны оның еңбегімен сәйкестендір.',lh:'Тұлға',rh:'Еңбегі',pairs:[['Әлихан Бөкейхан','Алаш Орда үкіметінің төрағасы'],['Ахмет Байтұрсынұлы','«Оқу құралы», қазақ әліпбиінің реформасы'],['Міржақып Дулатұлы','«Оян, қазақ!» кітабы (1909)'],['Мағжан Жұмабаев','«Шолпан» жыр жинағы']]})){
+    complete('people');await learn('baitursyn')}});
+const archChrono=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.chrono){await say('note','Картотека ретке келтірілді. Әр карточка өз орнында.');return}
+  await say('note','Картотека. Карточкалар шашылып жатыр. Оларды хронологиямен ретте.');
+  if(await pzOrder({title:'ХХ ғасыр картотекасы',intro:'Карточкаларды ең ертесінен бастап ретімен таңда.',items:[{t:'Алаш Орда үкіметі құрылды',y:'1917'},{t:'Ашаршылық',y:'1931–1933'},{t:'Саяси қуғын-сүргін',y:'1937–1938'},{t:'Тың игеру басталды',y:'1954'},{t:'Желтоқсан көтерілісі',y:'1986'},{t:'Семей полигоны жабылды',y:'1991'}]})){
+    complete('chrono');await learn('soviet')}});
+// Astana
+const astAyaru=()=>run(async()=>{const E=ev();
+  if(!E.done.meet){await say('ayaru',`Сәлем! Мен — Аяру, Астанадағы гидпін. Сен ${hn()} боларсың? Әл-Фараби сен туралы айтқан.`);
+    await askUntil('ayaru','Біз тәуелсіз елдің елордасында тұрмыз. Тәуелсіздік қай күні жарияланды?',['1991 жылы 16 желтоқсанда','1986 жылы 17 желтоқсанда','1995 жылы 30 тамызда'],'Жоқ. Ол күнді Тәуелсіздік күні ретінде тойлаймыз. Желтоқсанның ортасы, 1991 жыл.');
+    complete('meet','Тапсырмалар ашылды');await learn('indep');
+    await say('ayaru','Рәміздер стендіне және Тәуелсіздік аллеясына бар. Көлбең жақын жерде жасырынып жүр, абай бол!');return}
+  await say('ayaru',E.done.upload?'Сен тарихты сақтап қалдың! Рахмет!':E.done.boss?'Бәйтеректің ұшына көтеріл. Жәдігерлерді Бұлттық мұрағатқа жүкте!':'Барлық жәдігер жиналғанда Көлбең өзі шығады.')});
+const astSymbols=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.symbols){await say('note',NOTES.symbols.x);return}
+  await say('note','Мемлекеттік рәміздер стенді. Сипаттамалар орнынан ауысып кеткен.');
+  if(await pzMatch({title:'Мемлекеттік рәміздер',intro:'Әр рәмізді сипаттамасымен сәйкестендір.',lh:'Рәміз',rh:'Сипаттамасы',pairs:[['Мемлекеттік Ту','Көгілдір түс, алтын күн, дала қыраны, ұлттық ою'],['Мемлекеттік Елтаңба','Шаңырақ пен қанатты тұлпарлар'],['Мемлекеттік Әнұран','«Менің Қазақстаным» (2006)'],['Ұлттық валюта','Теңге (1993)']]})){
+    complete('symbols');await learn('symbols')}});
+const astModern=()=>run(async()=>{if(!await gate())return;const E=ev();
+  if(E.done.modern){await say('note',NOTES.astana.x);return}
+  await say('note','Тәуелсіздік аллеясы. Тақтадағы жазуларды Көлбең араластырып кеткен.');
+  if(await pzOrder({title:'Тәуелсіздік жылнамасы',intro:'Оқиғаларды ең ертесінен бастап ретімен таңда.',items:[{t:'Тәуелсіздік жарияланды',y:'1991'},{t:'Теңге айналымға енді',y:'1993'},{t:'Конституция қабылданды',y:'1995'},{t:'Елорда Ақмолаға көшірілді',y:'1997'},{t:'Елорда Астана деп аталды',y:'1998'},{t:'Астанада EXPO-2017 көрмесі өтті',y:'2017'}]})){
+    complete('modern');await learn('astana');if(allArts(4))toast('Көлбең алаңға шықты!')}});
+const astBoss=()=>run(async()=>{const E=ev();
+  await say('kolben','Мен — Көлбең. Кезінде адамзаттың ұмыт қалған естеліктерін мен сақтадым. Сендер оларды тастап кеттіңдер.');
+  await say('kolben','Адамдар тарихқа немқұрайлы. Ендеше бәрін өшіремін. Мені тек жады тоқтата алады.');
+  await say(other(),`${hn()}, қорықпа! Біз бес дәуірден өттік. Бәрін бірге еске түсірейік!`);
+  const qs=[];Q.forEach(b=>qs.push(...shuffle(b).slice(0,2)));
+  const r=await quizBattle({foe:'kolben',eyebrow:'Финалдық тест · Final Boss Test',qs,need:7});
+  S.final=Math.max(S.final||0,r.pct);
+  if(r.pass){E.done.boss=true;sfx('portal');
+    await say('kolben',`${r.pct}%... Сен шынымен есіңде сақтапсың. Демек, адамдар әлі ұмытпаған екен.`);
+    await say('kolben','Мен жоюшы емес, сақтаушы болып жаралдым. Естеліктерді Бұлттық мұрағатқа жүкте. Енді оларды ешкім өшіре алмайды.');
+    toast('Көлбең жеңілді! Бәйтерекке бар.')}
+  else await say('kolben',`${r.pct}%. Жадың әлі әлсіз. Сандықтағы энциклопедияны оқып, маған қайта кел.`)});
+const astUpload=()=>run(async()=>{const E=ev();
+  if(!E.done.boss){await say('note','Бәйтерек. 97 метр биіктіктегі алтын шар — жаңа елорданың белгісі. Шардың ішінде Бұлттық мұрағаттың қақпасы бар, бірақ Көлбеңнің көлеңкесі оны жауып тұр.');return}
+  if(E.done.upload){openEnding();return}
+  await upload();E.done.upload=true;S.ended=true;save();openEnding()});
+
+/* ================= UPLOAD + ENDING ================= */
+function upload(){return new Promise(res=>{
+  const list=[];ERAS.forEach((e,i)=>e.arts.forEach(a=>list.push({e:e.name,n:a.n})));
+  const sh=openPz(`<div class="eyebrow">Cloud Archive</div><h2>Бұлттық мұрағатқа жүктеу</h2><p>Бес дәуірден жиналған ${list.length} жәдігер «Сандық Шежіреге» жүктеліп жатыр.</p><ul class="rows up">${list.map((x,i)=>`<li id="u${i}"><div style="flex:1"><b>${esc(x.n)}</b><span>${esc(x.e)}</span><div class="bar"><i></i></div></div><em>Күтуде</em></li>`).join('')}</ul><div class="foot"><span class="st" id="pzst">Жүктелуде…</span></div>`,true);
+  let i=0;const tick=()=>{if(i>=list.length){sh.querySelector('#pzst').textContent='Барлық жәдігер сақталды!';sfx('portal');setTimeout(()=>{closePz();res()},900);return}
+    const li=sh.querySelector('#u'+i);li.scrollIntoView({block:'nearest'});li.querySelector('.bar i').style.width='100%';li.querySelector('em').textContent='Жүктелуде';
+    setTimeout(()=>{li.classList.add('done');li.querySelector('em').textContent='Сақталды';sfx('ok');i++;tick()},reduced?80:330)};setTimeout(tick,400);
+})}
+function openEnding(){
+  const rows=ERAS.map((e,i)=>{const sc=i<4?ev(i).score:S.final;return `<li class="done"><div><b>${i+1}. ${esc(e.name)}</b><span>${e.arts.length} жәдігер · ${esc(e.short)}</span></div><em>${sc==null?'—':sc+'%'}</em></li>`}).join('');
+  openPanel(`<div class="eyebrow">Жарық қайтарылды</div><h2>Тарих сақталды!</h2>
+    <p>${esc(hn())} бес дәуірден өтіп, ${totalArts()} жәдігерді Бұлттық мұрағатқа жүктеді. Көлбең қайтадан естеліктердің сақтаушысына айналды.</p>
+    <div class="eyebrow" style="margin-top:10px">Өлшенетін нәтиже (KPI)</div><div class="big">${S.final||0}%</div><p style="margin-top:4px">Финалдық тест нәтижесі. Мақсат — 70% және одан жоғары. ${S.final>=70?'Мақсатқа жеттің!':''}</p>
+    <h3>Дәуірлер бойынша нәтиже</h3><ul class="rows">${rows}</ul>
+    <div class="cards3"><div><b>Академиялық нәтиже</b><span>ҰБТ мен мемлекеттік емтиханға дайындық, тарихты терең түсіну.</span></div><div><b>Тұлғалық нәтиже</b><span>Патриотизм, тарихи эмпатия және ұлттық сананың бекуі.</span></div><div><b>Сандық мұра</b><span>Қазақ тіліндегі сапалы, заманауи білім қоры.</span></div></div>
+    <div class="slogan">Өткенін таныған ұрпақ қана болашағын нық құра алады!</div>
+    <div class="foot"><button class="ghost" id="eMap" type="button">Әлемдер картасы</button><button class="cta" id="eNew" type="button">Жаңа ойын</button></div>`,true);
+  $('eMap').onclick=()=>openMap();$('eNew').onclick=()=>{closePanel();newGame()};
+}
+
+/* ================= PANELS ================= */
+const panel=$('panel'),sheet=$('sheet');
+function openPanel(html,wide){sheet.className='sheet parch'+(wide?' wide':'');sheet.innerHTML=html;panel.hidden=false;sheet.scrollTop=0}
+function closePanel(){panel.hidden=true}
+panel.addEventListener('click',e=>{if(e.target===panel)closePanel()});
+let invTab='arts';
+function openInv(){
+  const tab=(k,t)=>`<button type="button" data-t="${k}" aria-pressed="${invTab===k}">${t}</button>`;
+  let body='';
+  if(invTab==='arts')body=ERAS.map((e,i)=>`<h3>${i+1}. ${esc(e.name)}</h3><ul class="rows">${e.arts.map(a=>ev(i).got[a.id]?`<li class="done"><div><b>${esc(a.n)}</b><span>${esc(a.x2)}</span></div><em>Бар</em></li>`:`<li class="off"><div><b>Белгісіз жәдігер</b><span>${i<S.unlocked?'Әлі табылған жоқ.':'Дәуір әлі ашылмаған.'}</span></div><em>Жоқ</em></li>`).join('')}</ul>`).join('');
+  else if(invTab==='notes')body=ERAS.map((e,i)=>{const ks=Object.keys(NOTES).filter(k=>NOTES[k].e===i);return `<h3>${i+1}. ${esc(e.name)}</h3><ul class="rows">${ks.map(k=>S.notes[k]?`<li class="done"><div><b>${esc(NOTES[k].t)}</b><span>${esc(NOTES[k].x)}</span></div></li>`:`<li class="off"><div><b>Ашылмаған жазба</b><span>Тапсырмаларды орындағанда ашылады.</span></div></li>`).join('')}</ul>`}).join('');
+  else body=`<ul class="rows">${ERAS.map((e,i)=>{const sc=i<4?ev(i).score:S.final;return `<li class="${sc!=null&&sc>=70?'done':i<S.unlocked?'':'off'}"><div><b>${i+1}. ${esc(e.name)}</b><span>${i<4?'Дәуір сынағы':'Финалдық тест (KPI ≥ 70%)'}</span></div><em>${sc==null?'Өтпеген':sc+'%'}</em></li>`}).join('')}</ul><p style="margin-top:10px">Жәдігерлер: ${totalArts()} / ${ARTS_N}. Энциклопедия: ${Object.keys(S.notes).length} / ${Object.keys(NOTES).length}.</p>`;
+  openPanel(`<div class="eyebrow">Инвентарь</div><h2>Сандық Шежіре</h2><p>Табылған тарихи жәдігерлер мен энциклопедиялық мәліметтер осында сақталады.</p><div class="tabs">${tab('arts','Жәдігерлер')}${tab('notes','Энциклопедия')}${tab('res','Нәтижелер')}</div>${body}<div class="foot"><span></span><button class="cta" id="pClose" type="button">Жабу</button></div>`,true);
+  sheet.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{invTab=b.dataset.t;openInv()});$('pClose').onclick=closePanel;
+}
+let resetArm=false;
+function openMap(){
+  const cards=ERAS.map((e,i)=>{const open=i<S.unlocked,cur=i===S.era&&!panelFromTitle,sc=i<4?ev(i).score:S.final;
+    const st=!open?'Құлыпта':cur?'Осындасың':(sc!=null&&sc>=70)?(i<4?'Сақталды':'Аяқталды'):'Ашық';
+    return `<button type="button" class="ecard${open?'':' lock'}${cur?' cur':''}" data-i="${i}" ${open?'':'disabled'}><span class="n"><i>${i+1}</i></span><div><b>${esc(e.name)}</b><span>${esc(e.place)} · ${esc(e.period)}</span><span>${esc(e.short)}</span></div><em>${st}</em></button>`}).join('');
+  openPanel(`<div class="eyebrow">Era Map</div><h2>Әлемдер картасы</h2><p>Бес тарихи дәуір бір уақыт желісінде. Ашық дәуірге басып, сол жерге оралуға болады.</p><div class="tline">${cards}</div>
+    <div class="foot"><button class="ghost" id="mReset" type="button">Прогресті тазалау</button><button class="cta" id="pClose" type="button">Жабу</button></div>`,true);
+  sheet.querySelectorAll('.ecard').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;closePanel();if(i!==S.era)travel(i)});
+  $('pClose').onclick=closePanel;resetArm=false;
+  $('mReset').onclick=()=>{if(!resetArm){resetArm=true;$('mReset').textContent='Растау: бәрін өшіру';return}try{localStorage.removeItem(SAVE)}catch(e){}closePanel();newGame()};
+}
+let panelFromTitle=false;
+$('bInv').onclick=()=>{if(!busy)openInv()};
+$('bMap').onclick=()=>{if(!busy)openMap()};
+$('bSnd').onclick=()=>{auInit();if(AU.c&&AU.c.state!=='running')AU.c.resume();toggleSound()};
+$('eraChip').onclick=()=>{const t=$('tasks');t.hidden=!t.hidden;$('eraChip').setAttribute('aria-expanded',!t.hidden)};
+
+/* ================= ERA PORTAL ================= */
+async function portalAct(){const i=S.era,E=ev();
+  if(!(tasksDone(i)&&allArts(i))){const left=ERAS[i].tasks.filter(t=>!E.done[t.id]).length,al=ERAS[i].arts.filter(a=>!E.got[a.id]).length;
+    await say('note',`Уақыт порталы жабық. Қалған тапсырма: ${left}. Табылмаған жәдігер: ${al}.`);return}
+  if(E.score!=null&&E.score>=70){await say('note',i+1<ERAS.length?`Портал ашық. Келесі дәуір — ${ERAS[i+1].name}.`:'');travel(i+1);return}
+  await say('shadow','Мен — Көлбеңнің көлеңкесі. Бұл дәуірдің жадын алып кетпек едім. Білімің жетсе, өтесің.');
+  const r=await quizBattle({foe:'shadow',eyebrow:`${ERAS[i].name} · дәуір сынағы`,qs:shuffle(Q[i]).slice(0,5),need:4});
+  E.score=Math.max(E.score||0,r.pct);
+  if(r.pass){S.unlocked=Math.max(S.unlocked,i+2);sfx('portal');save();await say('shadow',`${r.pct}%... Көлеңке шегінді. Портал ашылды.`);toast('Келесі дәуірдің порталы ашылды!')}
+  else await say('shadow',`${r.pct}%. Жеткіліксіз. Энциклопедияны оқып, қайта кел.`)}
+
+/* ================= WORLD STATE + TRAVEL ================= */
+let WD=null;const trail=[];
+function buildWorld(i){seed=1000+i*977;const e=ERAS[i];const W={w:e.w,h:e.h,statics:[],obs:[],dyn:[],lamps:[]};W.g=document.createElement('canvas');W.g.width=e.w;W.g.height=e.h;W.c=W.g.getContext('2d');e.build(W,W.c);
+  W.flies=Array.from({length:36},()=>({x:rnd()*e.w,y:80+rnd()*(e.h-90),p:rnd()*7,g:rnd()<.35}));return W}
+function enterEra(i,resume){S.era=i;WD=buildWorld(i);if(!resume){S.x=ERAS[i].spawn[0];S.y=ERAS[i].spawn[1]}trail.length=0;setMode(i);refresh();save()}
+async function travel(i){if(busy)return;busy=true;sfx('portal');$('fade').classList.add('on');await sleep(reduced?50:500);enterEra(i,false);await sleep(reduced?50:250);$('fade').classList.remove('on');busy=false;eraIntro()}
+function eraIntro(){const E=ev();if(E.intro)return;run(async()=>{const e=ERAS[S.era];
+  if(S.era===0){await say('farabi',`Қош келдің, ${hn()}! Мен — Әл-Фараби. Сені мен ${P[other()].name} осы порталдан шақырдым.`);
+    await say('farabi','Көлбең кезінде адамзаттың ұмыт қалған естеліктерін сақтаған жаратылыс еді. Адамдардың немқұрайлылығына ренжіп, енді Қазақстан мен әлемнің тарихи құндылықтарын біржола жоймақ.');
+    await say('farabi','Сендердің миссияларың — жоғалған деректерді тауып, бұлттық технологиялар арқылы «Сандық Шежіреге» сақтау. Бес дәуір күтіп тұр.')}
+  for(const l of e.intro)await say('farabi',l);E.intro=true})}
+
+/* ================= HUD ================= */
+function objective(){const e=ERAS[S.era],E=ev();
+  if(S.ended&&S.era===4)return 'Тарих сақталды! Кез келген дәуірге оралуға болады.';
+  const p=e.tasks.filter(t=>!E.done[t.id]&&!t.late);if(p.length)return p[0].t;
+  const al=e.arts.filter(a=>!E.got[a.id]).length;if(al)return `${e.artName} жина (${e.arts.length-al}/${e.arts.length})`;
+  const l=e.tasks.filter(t=>!E.done[t.id]&&t.late);if(l.length)return l[0].t;
+  if(e.portal)return E.score!=null&&E.score>=70?'Порталға кіріп, келесі дәуірге өт':'Порталда дәуір сынағынан өт';return 'Тарих сақталды!'}
+function refresh(){if(!S.started)return;const e=ERAS[S.era],E=ev();
+  $('eraName').textContent=`${S.era+1}-дәуір · ${e.name}`;$('eraSub').textContent=e.place;$('obj').textContent=objective();
+  $('gem').textContent=`◆ ${totalArts()}/${ARTS_N}`;
+  const al=e.arts.filter(a=>E.got[a.id]).length;
+  $('tasks').innerHTML=e.tasks.map(t=>`<li class="${E.done[t.id]?'ok':''}">${esc(t.t)}</li>`).join('')+`<li class="${al===e.arts.length?'ok':''}">${esc(e.artName)} жина (${al}/${e.arts.length})</li>`+(e.portal?`<li class="${E.score>=70?'ok':''}">Порталда сынақтан өт (≥ 70%)</li>`:'');
+}
+
+/* ================= INTERACTION ================= */
+function nearest(){const e=ERAS[S.era],E=ev();const L=e.spots(E).slice();
+  if(e.portal){const pass=E.score!=null&&E.score>=70,ready=tasksDone(S.era)&&allArts(S.era);L.push({x:e.portal[0],y:e.portal[1],r:30,label:pass?'Кіру':ready?'Сынақ':'Қарау',act:()=>{if(pass)travel(S.era+1);else run(portalAct)}})}
+  if(E.done.meet)for(const a of e.arts)if(!a.hidden&&!E.got[a.id])L.push({x:a.x,y:a.y,r:18,label:'Алу',act:()=>run(async()=>{E.got[a.id]=true;sfx('get');await say('art',a.n+'. '+a.x2);checkEra()})});
+  let best=null,bd=1e9;for(const it of L){const d=Math.hypot(S.x-it.x,S.y-it.y);if(d<it.r&&d<bd){bd=d;best=it}}return best}
+function blocked(x,y){const e=ERAS[S.era];if(x<8||y<8||x>e.w-8||y>e.h-6)return true;if(e.block&&e.block(x,y))return true;
+  for(const o of WD.obs){if(o.r){if(x>o.r[0]-3&&x<o.r[2]+3&&y>o.r[1]&&y<o.r[3]+3)return true}else{const dx=(x-o.x)/(o.rx+3),dy=(y-o.y)/(o.ry+2);if(dx*dx+dy*dy<1)return true}}
+  for(const n of e.npcs)if(npcOn(n)){const dx=(x-n.x)/8,dy=(y-n.y+1)/5;if(dx*dx+dy*dy<1)return true}return false}
+
+/* ================= INPUT ================= */
+const keys=new Set(),jv={x:0,y:0};
+const uiOpen=()=>!pz.hidden||!panel.hidden||!$('title').hidden;
+const GK=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','KeyE','Space','Enter'];
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!panel.hidden){closePanel();return}
+  if(!S.started||uiOpen())return;
+  if(busy){if(pick){const n='1234'.indexOf(e.key);if(n>=0){e.preventDefault();pick(n)}return}if(['KeyE','Space','Enter'].includes(e.code)&&!e.repeat){e.preventDefault();advance()}return}
+  if(e.code==='KeyI'){openInv();return}if(e.code==='KeyM'){openMap();return}
+  if(GK.includes(e.code)){e.preventDefault();if(['KeyE','Space','Enter'].includes(e.code)){if(!e.repeat){const n=nearest();if(n)n.act()}}else keys.add(e.code)}});
+addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
+const joy=$('joy'),knob=$('knob');let jid=null;
+const jmove=e=>{const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const d=Math.hypot(dx,dy),m=34;if(d>m){dx*=m/d;dy*=m/d}knob.style.transform=`translate(${dx}px,${dy}px)`;jv.x=dx/m;jv.y=dy/m};
+joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);jmove(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
+const jend=e=>{if(e.pointerId===jid){jid=null;jv.x=jv.y=0;knob.style.transform=''}};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+if(matchMedia('(pointer: coarse)').matches)joy.hidden=false;
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')joy.hidden=false},{passive:true});
+$('act').onclick=()=>{const n=nearest();if(n&&!busy)n.act()};
+
+/* ================= RENDER ================= */
+const cv=$('cv'),ctx=cv.getContext('2d');const buf=document.createElement('canvas'),b=buf.getContext('2d');const dark=document.createElement('canvas'),dk=dark.getContext('2d');let VW=240,VH=160,SC=3;
+function resize(){const r=$('app').getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,3);SC=Math.max(2,Math.min(5,Math.round(Math.min(r.width,r.height)/215)));
+  VW=Math.ceil(r.width/SC);VH=Math.ceil(r.height/SC);buf.width=dark.width=VW;buf.height=dark.height=VH;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);cv._k=SC*dpr}
+new ResizeObserver(resize).observe($('app'));resize();
+let face='down',moving=false,last=0,lastLabel=null,ff='down';
+function marker(c,x,y,t,col){const yy=Math.round(y-27+Math.sin(t*4)*1.5),xx=Math.round(x);c.fillStyle='#172536';c.fillRect(xx-1,yy-4,3,9);c.fillRect(xx-4,yy-1,9,3);c.fillRect(xx-3,yy-2,7,5);c.fillRect(xx-2,yy-3,5,7);
+  c.fillStyle=col||'#f3dc98';c.fillRect(xx-2,yy-1,5,3);c.fillRect(xx-1,yy-2,3,5);c.fillRect(xx,yy-3,1,7);c.fillRect(xx-3,yy,7,1);c.fillStyle='#172536';c.fillRect(xx,yy-2,1,3);c.fillRect(xx,yy+2,1,1)}
+function drawArt(c,a,t){const yy=Math.round(a.y-7+Math.sin(t*3+a.x)*1.5),x=a.x,pul=.5+.5*Math.sin(t*2.4);
+  c.fillStyle=`rgba(243,220,152,${.18+.14*pul})`;c.beginPath();c.ellipse(x,a.y,8,3.5,0,0,7);c.fill();
+  if(S.era===3){c.fillStyle='#efe6cf';c.fillRect(x-4,yy-4,8,9);c.fillStyle='#b9ad92';c.fillRect(x-3,yy-2,6,1);c.fillRect(x-3,yy,6,1);c.fillRect(x-3,yy+2,4,1);c.fillStyle='#a8322c';c.fillRect(x+1,yy+3,2,2)}
+  else{c.fillStyle='#d9b45a';c.fillRect(x-1,yy-4,2,8);c.fillRect(x-2,yy-3,4,6);c.fillRect(x-3,yy-1,6,2);c.fillStyle='#fff3c4';c.fillRect(x-1,yy-2,1,2)}
+  if(Math.sin(t*6+a.y)>.6){c.fillStyle='#fff3c4';c.fillRect(x+4,yy-5,1,1);c.fillRect(x-5,yy+2,1,1)}}
+function frame(ts){
+  const t=ts/1000,dt=Math.min(.05,t-last||0);last=t;
+  if(!WD){requestAnimationFrame(frame);return}
+  const e=ERAS[S.era],E=ev();
+  if(S.started&&!busy&&!uiOpen()){
+    let dx=jv.x,dy=jv.y;
+    if(keys.has('ArrowLeft')||keys.has('KeyA'))dx-=1;if(keys.has('ArrowRight')||keys.has('KeyD'))dx+=1;if(keys.has('ArrowUp')||keys.has('KeyW'))dy-=1;if(keys.has('ArrowDown')||keys.has('KeyS'))dy+=1;
+    const d=Math.hypot(dx,dy);moving=d>.15;
+    if(moving){const k=Math.min(1,d)/d*66*dt;dx*=k;dy*=k;if(!blocked(S.x+dx,S.y))S.x+=dx;if(!blocked(S.x,S.y+dy))S.y+=dy;face=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+      const lt=trail[trail.length-1];if(!lt||Math.hypot(lt[0]-S.x,lt[1]-S.y)>1.5){trail.push([S.x,S.y,face]);if(trail.length>40)trail.shift()}}
+    const n=nearest(),lab=n?n.label:null;if(lab!==lastLabel){lastLabel=lab;const a=$('act');a.hidden=!lab;if(lab)a.innerHTML=esc(lab)+(joy.hidden?'<small>E пернесі</small>':'')}
+  }else{moving=false;if(lastLabel!==null){lastLabel=null;$('act').hidden=true}}
+  const cx=e.w>VW?Math.max(0,Math.min(e.w-VW,Math.round(S.x-VW/2))):Math.round((e.w-VW)/2),cy=e.h>VH?Math.max(0,Math.min(e.h-VH,Math.round(S.y-VH/2))):Math.round((e.h-VH)/2);
+  b.fillStyle=e.bg;b.fillRect(0,0,VW,VH);b.save();b.translate(-cx,-cy);b.drawImage(WD.g,0,0);
+  const pul=.5+.5*Math.sin(t*2.4);
+  if(e.portal){const [px,py]=e.portal,open=E.score!=null&&E.score>=70;
+    if(S.era!==0)for(let k=0;k<10;k++){const a=k/10*Math.PI*2;b.fillStyle=k%2?'#7c8794':'#59636f';b.fillRect((px+Math.cos(a)*24-2)|0,(py+Math.sin(a)*11-2)|0,4,4)}
+    if(open){b.fillStyle=`rgba(47,214,195,${.25+.25*pul})`;b.beginPath();b.ellipse(px,py,20,9,0,0,7);b.fill();b.strokeStyle=`rgba(243,220,152,${.5+.4*pul})`;b.lineWidth=1;b.beginPath();b.ellipse(px,py,14+pul*4,6+pul*2,0,0,7);b.stroke();b.fillStyle=`rgba(47,214,195,${.12+.1*pul})`;b.fillRect(px-12,py-40,24,40)}
+    else{b.strokeStyle=`rgba(47,214,195,${.15+.15*pul})`;b.lineWidth=1;b.beginPath();b.ellipse(px,py,18,8,0,0,7);b.stroke()}}
+  const list=WD.statics.map(o=>({y:o.y,d:()=>b.drawImage(o.spr,Math.round(o.x-o.ox),Math.round(o.y-o.oy))}));
+  for(const o of WD.dyn){
+    if(o.fire)list.push({y:o.y,d:()=>{b.fillStyle='#4a2e1a';b.fillRect(o.x-5,o.y-2,10,3);for(let k=0;k<6;k++){const f=Math.sin(t*12+k*1.7);b.fillStyle=k<2?'#ffd36a':k<4?'#f08a3a':'#c8402a';b.fillRect(o.x-3+k,o.y-4-((k%3)+2+f*1.5)|0,2,3+((f+1)|0))}}});
+    if(o.smoke)list.push({y:o.y,d:()=>{for(let k=0;k<6;k++){const q=(t*.25+k/6)%1;b.fillStyle=`rgba(70,60,60,${.45*(1-q)})`;b.beginPath();b.arc(o.x+Math.sin(q*6+k)*4,o.y-q*50,3+q*8,0,7);b.fill()}}});
+    if(o.fountain)list.push({y:o.y,d:()=>{b.fillStyle='rgba(0,0,0,.2)';b.beginPath();b.ellipse(o.x,o.y+2,24,8,0,0,7);b.fill();b.fillStyle='#b9b4a6';b.beginPath();b.ellipse(o.x,o.y,23,8,0,0,7);b.fill();b.fillStyle='#4fa6c9';b.beginPath();b.ellipse(o.x,o.y,19,6,0,0,7);b.fill();
+      for(let k=0;k<7;k++){const q=(t*1.4+k/7)%1;b.fillStyle=`rgba(220,245,255,${1-q})`;b.fillRect(o.x+Math.cos(k)*q*10|0,o.y-14+q*q*14-(1-q)*6|0,1,2)}b.fillStyle='#dff4ff';b.fillRect(o.x-1,o.y-16,2,14)}});
+    if(o.shaft)list.push({y:470,d:()=>{b.fillStyle=`rgba(150,190,255,${.06+.03*pul})`;b.beginPath();b.moveTo(o.x-8,o.y);b.lineTo(o.x+8,o.y);b.lineTo(o.x+40,o.y+150);b.lineTo(o.x+10,o.y+150);b.fill()}});
+  }
+  for(const n of e.npcs)if(npcOn(n)){const p=P[n.k];list.push({y:n.y,d:()=>{if(p.ghost){b.globalAlpha=.7+.2*Math.sin(t*3+n.x);if(n.k!=='kolben'){b.fillStyle='rgba(47,214,195,.18)';b.beginPath();b.ellipse(n.x,n.y-6,10,13,0,0,7);b.fill()}}person(b,n.x,n.y+(p.ghost?Math.sin(t*2)*1:0),p,0,'down');b.globalAlpha=1}})}
+  if(E.done.meet)for(const a of e.arts)if(!a.hidden&&!E.got[a.id])list.push({y:a.y,d:()=>drawArt(b,a,t)});
+  const fol=trail.length>14?trail[trail.length-14]:null;
+  if(fol){if(moving)ff=fol[2];list.push({y:fol[1],d:()=>person(b,fol[0],fol[1],P[other()],moving?1+(Math.floor(t*8+1)%2):0,ff)})}
+  list.push({y:S.y,d:()=>person(b,S.x,S.y,P[S.hero],moving?1+(Math.floor(t*8)%2):0,face)});
+  list.sort((p,q)=>p.y-q.y).forEach(o=>o.d());
+  for(const f of WD.flies){const a=.5+.5*Math.sin(t*1.7+f.p*3);const col=e.fx[f.g?1:0].replace('A',(a*.75).toFixed(2));b.fillStyle=col;b.fillRect(Math.round(f.x+Math.sin(t*.5+f.p)*8),Math.round(f.y+Math.cos(t*.4+f.p)*5),1,1)}
+  b.restore();
+  if(e.dark){dk.globalCompositeOperation='source-over';dk.clearRect(0,0,VW,VH);dk.fillStyle='rgba(6,4,10,.9)';dk.fillRect(0,0,VW,VH);dk.globalCompositeOperation='destination-out';
+    const hole=(x,y,r)=>{const g=dk.createRadialGradient(x-cx,y-cy,r*.2,x-cx,y-cy,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');dk.fillStyle=g;dk.beginPath();dk.arc(x-cx,y-cy,r,0,7);dk.fill()};
+    hole(S.x,S.y-6,62+Math.sin(t*7)*1.5);WD.lamps.forEach(l=>hole(l[0],l[1],l[2]||40));e.npcs.forEach(n=>{if(npcOn(n)&&P[n.k].ghost)hole(n.x,n.y-6,30)});if(E.score>=70)hole(e.portal[0],e.portal[1],40);
+    b.drawImage(dark,0,0);b.save();b.translate(-cx,-cy);
+    if(E.done.meet)for(const a of e.arts)if(!a.hidden&&!E.got[a.id]&&Math.sin(t*3+a.x)>.2){b.fillStyle='#fff3c4';b.fillRect(a.x,a.y-12,1,1);b.fillRect(a.x-1,a.y-11,3,1);b.fillRect(a.x,a.y-10,1,1)}b.restore()}
+  else if(WD.lamps.length){b.save();b.translate(-cx,-cy);WD.lamps.forEach(l=>{const g=b.createRadialGradient(l[0],l[1],2,l[0],l[1],26);g.addColorStop(0,`rgba(255,180,90,${.25+.08*Math.sin(t*9)})`);g.addColorStop(1,'rgba(255,180,90,0)');b.fillStyle=g;b.beginPath();b.arc(l[0],l[1],26,0,7);b.fill()});b.restore()}
+  if(S.started){b.save();b.translate(-cx,-cy);for(const sp of e.spots(E))if(sp.mark)marker(b,sp.mx??sp.x,sp.my??sp.y,t,sp.label==='Шайқас'?'#ff8a6a':null);
+    if(e.portal&&tasksDone(S.era)&&allArts(S.era)&&!(E.score>=70))marker(b,e.portal[0],e.portal[1]-8,t,'#9ff0e2');b.restore()}
+  ctx.imageSmoothingEnabled=false;ctx.setTransform(cv._k,0,0,cv._k,0,0);ctx.drawImage(buf,0,0);
+  requestAnimationFrame(frame);
+}
+
+/* ================= BOOT ================= */
+const heroes=$('heroes');
+function heroButtons(){heroes.innerHTML='';['qaisar','qazyna'].forEach(k=>{const bt=document.createElement('button');bt.type='button';bt.className='hero';bt.setAttribute('aria-pressed',k===S.hero);
+  bt.innerHTML=`<img alt="" src="${WHO[k].img}">${P[k].name}`;bt.onclick=()=>{S.hero=k;[...heroes.children].forEach(c=>c.setAttribute('aria-pressed',c===bt))};heroes.appendChild(bt)})}
+function startPlay(resume){auInit();if(AU.c&&AU.c.state!=='running')AU.c.resume();AU.on=S.sound!==false;if(AU.master)AU.master.gain.value=AU.on?.9:0;$('bSnd').setAttribute('aria-pressed',AU.on);$('bSnd').textContent=AU.on?'Дыбыс':'Дыбыссыз';
+  S.started=true;$('title').hidden=true;$('hud').hidden=false;if(innerWidth>=720){$('tasks').hidden=false;$('eraChip').setAttribute('aria-expanded','true')}
+  enterEra(S.era,resume);if(!resume)eraIntro();else if(!ev().intro)eraIntro()}
+function newGame(){const h=S.hero;S=S0();S.hero=h;startPlay(false)}
+$('bNew').onclick=()=>newGame();
+$('bCont').onclick=()=>{const d=loadSave();if(d){S=d;startPlay(true)}else newGame()};
+const saved=loadSave();if(saved&&saved.started){$('bCont').hidden=false;$('bNew').className='line';S.hero=saved.hero||'qaisar'}
+heroButtons();WD=buildWorld(0);S.x=ERAS[0].spawn[0];S.y=ERAS[0].spawn[1];
+const hot=window.claude&&window.claude.hot;
+try{hot&&hot.snapshot&&hot.snapshot(()=>({S}))}catch(e){}
+const boot=d=>{if(d&&d.S&&d.S.started){S=d.S;startPlay(true)}};
+if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
+window.IQ={get S(){return S},travel,enterEra,ERAS,ev,openMap,openInv,openEnding,nearest,sakaAltyn,turkRunes,astBoss,portalAct:()=>run(portalAct)};
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

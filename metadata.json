@@ -1,0 +1,6 @@
+{
+  "name": "IQazyna",
+  "description": "Тарихи жадыны жаңғыртатын 2D шытырман оқу ойыны — Сақ дәуірінен қазіргі Қазақстанға дейінгі 5 дәуір.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
